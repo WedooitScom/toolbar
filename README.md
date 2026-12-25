@@ -10,6 +10,7 @@ Claude limits · Gmail · Calendar · Weather · Web radio and KEF speakers · C
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-native-0A84FF)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-success)
+![MIT license](https://img.shields.io/badge/license-MIT-blue)
 
 <img src="docs/images/hero.png" alt="The Toolbar tab open on Claude, music and calendar" width="900">
 
@@ -81,4 +82,4 @@ Architecture, data sources, stored files and sync details: [docs/TECHNIQUE.md](d
 
 ---
 
-<sub>A personal project, built with <a href="https://claude.com/claude-code">Claude Code</a>.</sub>
+<sub>Released under the <a href="LICENSE">MIT license</a>. A personal project, built with <a href="https://claude.com/claude-code">Claude Code</a>.</sub>
