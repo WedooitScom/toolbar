@@ -1,0 +1,3 @@
+import ToolbarKit
+
+ToolbarApp.main()

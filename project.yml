@@ -1,0 +1,81 @@
+name: Toolbar
+options:
+  bundleIdPrefix: com.nicolasdeloyer
+  deploymentTarget:
+    macOS: "15.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+# Signature : Config/Signing.xcconfig, complété par Config/Local.xcconfig s'il existe (non versionné).
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  ToolbarKit:
+    type: library.static
+    platform: macOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nicolasdeloyer.toolbar.kit
+        CODE_SIGNING_ALLOWED: NO
+  Toolbar:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - target: ToolbarKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nicolasdeloyer.toolbar
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+      configs:
+        Release:
+          # Sans get-task-allow, un autre processus ne peut pas lire les jetons en mémoire.
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+    # Runtime renforcé : sans cette autorisation, EventKit refuse l'accès à Rappels sans rien demander.
+    entitlements:
+      path: App/Toolbar.entitlements
+      properties:
+        com.apple.security.personal-information.calendars: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Toolbar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        NSLocalNetworkUsageDescription: Toolbar pilote vos enceintes KEF sur le réseau local.
+        NSRemindersFullAccessUsageDescription: Toolbar affiche et coche les tâches de votre liste Rappels.
+        # HTTP en clair seulement vers le réseau local : l'API des enceintes n'a pas de HTTPS.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+  ToolbarTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: ToolbarKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nicolasdeloyer.toolbar.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Toolbar:
+    build:
+      targets:
+        Toolbar: all
+        ToolbarTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [ToolbarTests]

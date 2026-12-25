@@ -1,0 +1,4 @@
+// Copiez ce fichier en Local.xcconfig et mettez votre identifiant d'équipe.
+// Une signature stable évite une demande d'accès au Trousseau à chaque recompilation.
+CODE_SIGN_IDENTITY = Apple Development
+DEVELOPMENT_TEAM = VOTRE_EQUIPE

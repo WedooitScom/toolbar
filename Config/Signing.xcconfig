@@ -1,0 +1,7 @@
+// Signature par défaut : ad hoc, sans compte Apple.
+// Pour signer avec votre certificat, copiez Local.xcconfig.example en Local.xcconfig (ignoré par git).
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

@@ -1,0 +1,338 @@
+import AppKit
+import SwiftUI
+import Testing
+@testable import ToolbarKit
+
+private let outputFolder = ProcessInfo.processInfo.environment["PANEL_SNAPSHOT_DIR"]
+
+@MainActor
+private func samplePanel() -> PanelState {
+    let now = Date.now
+    var panel = PanelState()
+    panel.usage = UsageSnapshot(reports: [.today: UsageReport(models: [
+        ModelUsage(name: "Sonnet 5.5", counts: .init(input: 48_200, output: 312_400, cacheCreation: 2_140_000, cacheRead: 61_300_000)),
+        ModelUsage(name: "Opus 5.5", counts: .init(input: 9_150, output: 92_800, cacheCreation: 310_000, cacheRead: 4_020_000)),
+        ModelUsage(name: "Haiku 4.5", counts: .init(input: 4_000, output: 27_000)),
+        ModelUsage(name: "Fable 5", counts: .init(input: 100, output: 2_000)),
+    ])], fileCount: 2)
+    panel.limits = LimitsState(limits: SubscriptionLimits(
+        session: .init(used: 49, resetsAt: now.addingTimeInterval(13_600)),
+        week: .init(used: 74, resetsAt: now.addingTimeInterval(176_000)),
+        models: [.init(name: "Fable", window: .init(used: 93, resetsAt: now.addingTimeInterval(176_000)))], readAt: now), isLoading: false)
+    let today = Calendar.current.startOfDay(for: now)
+    panel.weather = WeatherState(place: WeatherPlace(id: 1, name: "Ville fictive", detail: "", latitude: 0, longitude: 0), report: WeatherReport(
+        temperature: 10.4, feelsLike: 6.7, condition: .init(code: 2, isDay: false),
+        hours: (0..<6).map { .init(date: now.addingTimeInterval(Double($0) * 3600), temperature: 10 - Double($0) * 2.4, condition: .init(code: [2, 3, 61, 80, 71, 0][$0], isDay: false)) },
+        days: (0..<4).map { .init(date: today.addingTimeInterval(Double($0) * 90_000), low: Double(-$0), high: 12 - Double($0), condition: .init(code: [2, 61, 95, 0][$0])) },
+        timeZone: .current, readAt: now))
+    let link = URL(string: "https://mail.google.com/mail/")
+    let subjects = ["Exemple d’objet de message assez long pour être tronqué", "Facture fictive", "", "Compte rendu", "Invitation"]
+    panel.mail = .loaded(MailSummary(unread: 12, messages: subjects.enumerated().map { index, subject in
+        .init(subject: subject, sender: index == 1 ? "Service clientèle d’une société au nom interminable" : "Camille Martin",
+              date: now.addingTimeInterval(-Double(index * index) * 20_000), link: link)
+    }, link: link))
+    func event(_ title: String, _ hours: Double, allDay: Bool = false, meeting: String? = nil) -> AgendaEvent {
+        AgendaEvent(title: title, start: now.addingTimeInterval(hours * 3600), end: now.addingTimeInterval(hours * 3600 + 1800), isAllDay: allDay,
+                    link: link, meeting: meeting.flatMap(URL.init(string:)))
+    }
+    panel.agenda = .loaded(AgendaSummary(current: event("Point d’équipe", 0, meeting: "https://meet.google.com/abc"), upcoming: [
+        event("Déjeuner fictif", 24), event("Réunion au titre vraiment très long pour le volet", 26, meeting: "https://sous-domaine-tres-long.entreprise.visio.test/1"),
+        event("Férié", 48, allDay: true), event("", 72), event("Dentiste", 200),
+    ], link: link))
+    return panel
+}
+
+@MainActor
+private final class SilentPlayer: StreamPlayer {
+    var state = PlayerState.stopped { didSet { onChange() } }
+    var volume = 40
+    var onChange: () -> Void = {}
+    var onText: (String) -> Void = { _ in }
+    func play(_ stream: URL) { state = .playing }
+    func stop() { state = .stopped }
+}
+
+/// Musique fictive : aucune requête ne sort du test, aucun son, aucun visage réel.
+@MainActor
+private func sampleMusic(_ scenario: String = "") -> MusicModel {
+    let speaker = SpeakerModel {
+        KefClient(host: "enceinte.test", send: FakeSpeaker.send(
+            source: scenario == "kef-veille" ? "standby" : scenario == "kef-tv" ? "tv" : "wifi",
+            failure: scenario == "kef-injoignable" ? URLError(.timedOut) : scenario == "kef-refus" ? FakeSpeaker.denied : nil))
+    }
+    let defaults = MemoryDefaults()
+    let drawing = NSImage(size: NSSize(width: 250, height: 250), flipped: false) { rect in
+        NSGradient(starting: .systemOrange, ending: .systemPurple)?.draw(in: rect, angle: 60)
+        NSColor.white.setFill()
+        NSBezierPath(ovalIn: NSRect(x: 85, y: 110, width: 80, height: 90)).fill()
+        NSBezierPath(ovalIn: NSRect(x: 45, y: -70, width: 160, height: 160)).fill()
+        return true
+    }
+    let photo = NSBitmapImageRep(data: drawing.tiffRepresentation!)!.representation(using: .png, properties: [:])!
+    let start = Int(Date.now.timeIntervalSince1970) - 30
+    let music = MusicModel(favorites: RadioFavorites(defaults: defaults), speaker: speaker, player: SilentPlayer(),
+                           lastfm: LastFMTests.model(credentials: nil), defaults: defaults) { request in
+        let body = switch request.url!.host() {
+        case "core-search.radioplayer.cloud" where scenario != "mac-sans-titre":
+            Data(#"{"results":{"previous":[],"now":{"song":true,"artistName":"Les Exemples","name":"Chanson fictive","startTime":"\#(start)","stopTime":"\#(start + 245)"}}}"#.utf8)
+        case "api.deezer.com" where request.url!.path() == "/search/track" && scenario != "mac-initiales":
+            Data(#"{"data":[{"title":"Chanson fictive","duration":245,"artist":{"name":"Les Exemples","picture_medium":"https://cdn-images.dzcdn.net/a/b.jpg"},"album":{"title":"Album fictif"}}]}"#.utf8)
+        case "itunes.apple.com" where scenario != "mac-initiales":
+            Data(#"{"results":[{"artistName":"Les Exemples","trackName":"Chanson fictive","releaseDate":"1986-01-01"}]}"#.utf8)
+        case "cdn-images.dzcdn.net": photo
+        default: Data("{}".utf8)
+        }
+        return (body, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+    }
+    music.isExclusive = false
+    if scenario.hasPrefix("kef") { music.output = .kef }
+    if scenario.hasPrefix("mac"), scenario != "mac-arret" { music.play(music.favorites.stations[0]) }
+    return music
+}
+
+@MainActor
+private func window(_ model: TabModel, music: MusicModel = sampleMusic(), clipboard: ClipboardStore? = nil, notes: NotesModel? = nil, tasks: TasksModel? = nil, backdrop: String? = nil,
+                    material: SurfaceMaterial? = nil, appearance: GlassAppearance? = nil) -> NSWindow {
+    let root = ZStack {
+        switch backdrop {
+        case "clair": Color.white
+        case "sombre": Color(white: 0.05)
+        case "charge":
+            LinearGradient(colors: [.teal, .orange, .indigo, .mint], startPoint: .topLeading, endPoint: .bottomTrailing)
+            Text(String(repeating: "Fenêtre chargée de texte. ", count: 130)).font(.system(size: 13)).foregroundStyle(.black)
+        default: Color.clear
+        }
+        TabView(model: model, music: music, actions: PanelActions(), clipboard: clipboard, notes: notes, tasks: tasks, material: material, appearance: appearance)
+    }
+    _ = NSApplication.shared
+    let window = EdgePanel()
+    let view = EdgeHostingView(rootView: root)
+    view.sizingOptions = []
+    window.contentView = view
+    window.setFrame(CGRect(x: 0, y: 0, width: 354, height: 760), display: false)
+    view.layoutSubtreeIfNeeded()
+    return window
+}
+
+/// Copies fictives, jamais lues dans le vrai presse-papiers.
+@MainActor
+private func sampleClipboard() -> ClipboardStore {
+    let store = ClipboardStore(defaults: MemoryDefaults(), storage: nil)
+    let drawing = NSImage(size: NSSize(width: 160, height: 100), flipped: false) { rect in
+        NSGradient(starting: .systemTeal, ending: .systemIndigo)?.draw(in: rect, angle: 30)
+        return true
+    }
+    let image = NSBitmapImageRep(data: drawing.tiffRepresentation!)!.representation(using: .png, properties: [:])!
+    let now = Date.now
+    store.add(.text("Note épinglée : numéro de commande fictif 0000-1234"), source: "Notes", now: now.addingTimeInterval(-90_000))
+    store.togglePin(store.items[0].id)
+    store.add(.files([URL(filePath: "/Users/exemple/Documents/Rapport fictif.pdf"), URL(filePath: "/Users/exemple/Documents/Annexe.key")]),
+              source: "Finder", now: now.addingTimeInterval(-7200))
+    store.add(.image(data: image, type: NSPasteboard.PasteboardType.png.rawValue, thumbnail: ClipboardFilter.thumbnail(image)),
+              source: "Aperçu", now: now.addingTimeInterval(-1800))
+    store.add(.text("func exemple() {\n    print(\"Bonjour\")\n}"), source: "Xcode", now: now.addingTimeInterval(-600))
+    store.add(.text("Un paragraphe fictif assez long pour montrer que le texte est tronqué après deux lignes dans le volet du presse-papiers."),
+              source: "Safari", now: now.addingTimeInterval(-60))
+    return store
+}
+
+/// Notes fictives. « illisibles » : fichier abîmé dans un dossier temporaire, clé simulée.
+@MainActor
+private func sampleNotes(_ scenario: String) -> NotesModel {
+    if scenario == "notes-illisibles" {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "toolbar-snapshot-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? Data("abîmé".utf8).write(to: folder.appending(path: "notes.sealed"))
+        let keys = MemoryKeyStore()
+        keys.key = .init(size: .bits256)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        return NotesModel(vault: NotesVault(folder: folder, keys: keys))
+    }
+    let notes = NotesModel(vault: nil)
+    notes.setText("Courses fictives\n- pain\n- café « moulu »\n\nIdentifiant de démonstration : demo@example.test")
+    notes.create()
+    notes.setText("Commande fictive 0000-1234")
+    notes.create()
+    notes.create()
+    notes.setText("Brouillon : réponse à envoyer demain -- vérifier les \"guillemets droits\".")
+    notes.select(index: 0)
+    return notes
+}
+
+/// Tâches fictives, d'un faux magasin Rappels : aucune demande d'accès.
+@MainActor
+private func sampleTasks(_ scenario: String) async -> TasksModel {
+    let store = FakeTaskStore()
+    let now = Date.now
+    store.tasks = [
+        TaskItem(id: "1", title: "Rappeler le garage (fictif)", due: now.addingTimeInterval(-3 * 86_400)),
+        TaskItem(id: "2", title: "Acheter du café", due: Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: now), dueHasTime: true),
+        TaskItem(id: "3", title: "Préparer la réunion de lundi", due: now.addingTimeInterval(86_400 * 2)),
+        TaskItem(id: "4", title: "Arroser les plantes"),
+        TaskItem(id: "5", title: "Envoyer le devis fictif", completed: now.addingTimeInterval(-3600)),
+    ]
+    let tasks = TasksModel(local: LocalTaskStore(notes: NotesModel(vault: nil)), reminders: store, defaults: MemoryDefaults(),
+                           access: { scenario == "taches-activer" ? .notDetermined : .granted }, requestAccess: { .denied })
+    await tasks.reload()
+    return tasks
+}
+
+/// Rend la languette en PNG avec des données fictives. Voir README, « Tests ».
+/// Le verre natif est composé par le serveur de fenêtres et ne peut pas être capturé ici : ces images
+/// utilisent la matière de repli, sans son flou. Elles valident le contenu et les contrastes, pas le verre.
+@MainActor
+@Test(.enabled(if: outputFolder != nil),
+      arguments: ["replie", "languette", "claude", "claude-indisponible", "gmail", "gmail-lu", "gmail-expire", "calendrier",
+                  "meteo", "meteo-sans-ville", "presse-papiers", "presse-papiers-vide", "presse-papiers-plein", "notes", "notes-illisibles", "taches", "taches-activer", "rappel", "rappel-sans-visio", "mac", "mac-arret", "mac-initiales", "mac-sans-titre", "kef", "kef-tv", "kef-veille", "kef-injoignable", "kef-refus"],
+      ["clair", "sombre", "charge", "opaque", "contraste", "bleu", "jaune"])
+func renderTab(scenario: String, variant: String) async throws {
+    let model = TabModel()
+    model.panel = samplePanel()
+    // Hauteur de la fenêtre de rendu.
+    model.availableHeight = 760
+    if scenario == "gmail-expire" { model.panel.mail = .expired }
+    if scenario == "gmail-lu" {
+        model.panel.mail = .loaded(MailSummary(unread: 0, latest: .init(subject: "Déjà lu", sender: "Camille Martin", date: .now)))
+    }
+    if scenario.hasPrefix("rappel") {
+        guard case .loaded(let agenda) = model.panel.agenda, var event = agenda.upcoming.first else { return }
+        event.title = "Revue de projet fictive"
+        event.start = Date.now.addingTimeInterval(299)
+        event.end = event.start.addingTimeInterval(1800)
+        event.meeting = scenario == "rappel" ? URL(string: "https://meet.google.com/abc-defg-hij") : nil
+        model.show(MeetingReminder(event: event, key: "fictif", ends: event.start.addingTimeInterval(300)))
+    }
+    if scenario != "replie" { model.expand() }
+    if scenario == "claude-indisponible" { model.panel.limits = LimitsState(failure: LimitsError.timedOut.message, isLoading: false) }
+    let item: TabItem? = switch scenario {
+    case "claude", "claude-indisponible": .claude
+    case "gmail", "gmail-lu", "gmail-expire": .mail
+    case "calendrier", "rappel", "rappel-sans-visio": .agenda
+    case "presse-papiers", "presse-papiers-vide", "presse-papiers-plein": .clipboard
+    case "notes", "notes-illisibles": .notes
+    case "taches", "taches-activer": .tasks
+    case "meteo", "meteo-sans-ville": .weather
+    case let name where name.hasPrefix("kef") || name.hasPrefix("mac"): .music
+    default: nil
+    }
+    if let item { model.open(item) }
+    if scenario == "meteo-sans-ville" { model.panel.weather = WeatherState() }
+    let music = sampleMusic(scenario)
+    let clipboard = scenario == "presse-papiers-vide" ? ClipboardStore(defaults: MemoryDefaults(), storage: nil) : sampleClipboard()
+    if scenario == "presse-papiers-plein" {
+        for index in 1...15 { clipboard.add(.text("Copie fictive numéro \(index)"), source: "TextEdit", now: .now.addingTimeInterval(-Double(index))) }
+    }
+    music.speaker.setVisibility(scenario.hasPrefix("kef") ? .drawer : .tab)
+    defer { music.speaker.setVisibility(.hidden) }
+    try await Task.sleep(for: .milliseconds(200))
+
+    // Premier rendu pour mesurer le volet, second directement dans l'état final.
+    let notes = sampleNotes(scenario)
+    let tasks = await sampleTasks(scenario)
+    _ = window(model, music: music, clipboard: clipboard, notes: notes, tasks: tasks)
+    try await Task.sleep(for: .milliseconds(50))
+    let tint: GlassTint? = switch variant {
+    case "bleu": GlassTint(hex: "#2F7BFF")
+    case "jaune": GlassTint(hex: "#FFF0A0")
+    default: nil
+    }
+    let window = window(model, music: music, clipboard: clipboard, notes: notes, tasks: tasks, backdrop: ["clair", "sombre", "charge"].contains(variant) ? variant : "clair",
+                        material: variant == "opaque" ? .opaque : .blur, appearance: GlassAppearance(tint: tint))
+    if variant == "contraste" { window.appearance = NSAppearance(named: .accessibilityHighContrastDarkAqua) }
+    let view = try #require(window.contentView)
+    view.layoutSubtreeIfNeeded()
+    let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+    view.cacheDisplay(in: view.bounds, to: bitmap)
+    let png = try #require(bitmap.representation(using: .png, properties: [:]))
+    try png.write(to: URL(filePath: outputFolder!).appending(path: "verre-absent-\(variant)-\(scenario).png"))
+}
+
+/// Badge de la barre de menus, agrandi trois fois.
+@MainActor
+@Test(.enabled(if: outputFolder != nil), arguments: ["mac", "mac-sans-titre", "mac-arret"])
+func renderBadge(scenario: String) async throws {
+    let music = sampleMusic(scenario)
+    try await Task.sleep(for: .milliseconds(200))
+    let renderer = ImageRenderer(content: MenuBarLabel(limits: samplePanel().limits.limits, music: music)
+        .foregroundStyle(.black).padding(4).background(.white))
+    renderer.scale = 3
+    let image = try #require(renderer.cgImage)
+    let png = try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+    try png.write(to: URL(filePath: outputFolder!).appending(path: "barre-\(scenario).png"))
+}
+
+/// Un clic sur une jauge agit alors que le panneau n'est jamais la fenêtre active.
+@MainActor
+@Test func clickOpensGaugeWithoutFocus() async throws {
+    let model = TabModel()
+    model.panel = samplePanel()
+    model.expand()
+    let panel = window(model)
+    // Invisible mais réellement affichée, sans quoi SwiftUI ne traite pas les clics.
+    panel.alphaValue = 0
+    panel.orderFrontRegardless()
+    defer { panel.orderOut(nil) }
+    try await Task.sleep(for: .milliseconds(100))
+    let cell = model.layout.cellFrame(2, in: panel.frame.size)
+    let location = CGPoint(x: cell.midX, y: panel.frame.height - cell.midY)
+    for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+        panel.sendEvent(try #require(NSEvent.mouseEvent(
+            with: type, location: location, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+    }
+    try await Task.sleep(for: .milliseconds(50))
+    #expect(model.openItem == .mail)
+    #expect(!panel.isKeyWindow)
+}
+
+/// Le survol et le clic d'une ligne marchent sans focus, et le clic n'ouvre que le lien de cette ligne.
+@MainActor
+@Test func mailRowHoversAndOpensWithoutFocus() async throws {
+    let model = TabModel()
+    model.panel = samplePanel()
+    let target = URL(string: "https://mail.google.com/mail/?authuser=a%40example.com#all/a1")!
+    model.panel.mail = .loaded(MailSummary(unread: 1, messages: [.init(subject: "Objet", sender: "Camille", date: .now, link: target)]))
+    model.expand()
+    model.open(.mail)
+    var opened: [URL] = []
+    let panel = EdgePanel()
+    let view = EdgeHostingView(rootView: TabView(model: model, music: sampleMusic(), actions: PanelActions(openLink: { opened.append($0) }), material: .opaque))
+    view.sizingOptions = []
+    panel.contentView = view
+    panel.setFrame(CGRect(x: 0, y: 0, width: 354, height: 760), display: false)
+    panel.alphaValue = 0
+    panel.orderFrontRegardless()
+    defer { panel.orderOut(nil) }
+    try await Task.sleep(for: .milliseconds(700))
+    func picture() throws -> NSBitmapImageRep {
+        let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        return bitmap
+    }
+    func event(_ type: NSEvent.EventType, _ point: CGPoint) throws -> NSEvent {
+        try #require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                        windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+    }
+    let outline = model.outline
+    // La seule ligne est en bas du volet.
+    let bottom = 380 + outline.drawerOffset + outline.drawerHeight / 2
+    let row = CGPoint(x: 354 - Theme.tabWidth - Theme.drawerWidth / 2, y: 760 - (bottom - 32))
+    let before = try picture()
+    func hoverAreas(_ view: NSView) -> [LinkHoverView] { view.subviews.flatMap { [$0 as? LinkHoverView].compactMap(\.self) + hoverAreas($0) } }
+    let area = try #require(hoverAreas(view).first { $0.convert($0.bounds, to: nil).contains(row) })
+    #expect(area.trackingAreas.contains { $0.options.contains(.activeAlways) })
+    area.mouseEntered(with: try event(.mouseMoved, row))
+    try await Task.sleep(for: .milliseconds(200))
+    let hovered = try picture()
+    // Un point vide de la ligne, entre l'expéditeur et l'heure.
+    func brightness(_ bitmap: NSBitmapImageRep) -> CGFloat {
+        let scale = CGFloat(bitmap.pixelsWide) / 354
+        return bitmap.colorAt(x: Int(row.x * scale), y: Int((760 - row.y) * scale))?.usingColorSpace(.deviceRGB)?.brightnessComponent ?? 0
+    }
+    #expect(brightness(hovered) > brightness(before) + 0.1)
+    if let outputFolder { try #require(hovered.representation(using: .png, properties: [:])).write(to: URL(filePath: outputFolder).appending(path: "survol-gmail.png")) }
+    for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] { panel.sendEvent(try event(type, row)) }
+    try await Task.sleep(for: .milliseconds(100))
+    #expect(opened == [target])
+    #expect(!panel.isKeyWindow)
+}

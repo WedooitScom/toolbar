@@ -1,0 +1,9 @@
+.DS_Store
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+client_secret*.json
+Config/Local.xcconfig
+*.zip
+.env*
