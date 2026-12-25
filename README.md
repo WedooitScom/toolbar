@@ -2,63 +2,63 @@
 
 # Toolbar
 
-**Tout ce que je regarde dans la journée, dans une languette de verre au bord de l'écran.**
+**Everything I check during the day, in a glass tab on the edge of the screen.**
 
-Limites Claude · Gmail · Calendrier · Météo · Webradios et enceintes KEF · Presse-papiers · Notes · Tâches
+Claude limits · Gmail · Calendar · Weather · Web radio and KEF speakers · Clipboard · Notes · Tasks
 
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-black?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
-![SwiftUI](https://img.shields.io/badge/SwiftUI-natif-0A84FF)
-![Aucune dépendance](https://img.shields.io/badge/d%C3%A9pendances-aucune-success)
+![SwiftUI](https://img.shields.io/badge/SwiftUI-native-0A84FF)
+![No dependencies](https://img.shields.io/badge/dependencies-none-success)
 
-<img src="docs/images/hero.png" alt="La languette Toolbar ouverte sur Claude, la musique et le calendrier" width="900">
+<img src="docs/images/hero.png" alt="The Toolbar tab open on Claude, music and calendar" width="900">
 
 </div>
 
-## L'idée
+## The idea
 
-Une app macOS native, discrète, qui vit sur le bord droit de l'écran. On la survole, elle se déploie. On s'éloigne, elle se replie. Pas de fenêtre à ranger, pas de focus volé, et presque rien au compteur du processeur au repos.
+A native, unobtrusive macOS app that lives on the right edge of the screen. Hover it and it slides out. Move away and it tucks itself back in. No window to manage, no stolen focus, and next to no CPU at rest.
 
-La barre de menus affiche en permanence ce qui compte le plus : le morceau en cours et l'état des limites Claude.
+The menu bar always shows what matters most: the track that's playing and where your Claude limits stand.
 
-<p align="center"><img src="docs/images/barre-de-menus.png" alt="Barre de menus : photo de l'artiste, titre en cours et limites Claude" width="520"></p>
+<p align="center"><img src="docs/images/barre-de-menus.png" alt="Menu bar: artist photo, current track and Claude limits" width="520"></p>
 
-## Ce qu'elle fait
+## What it does
 
 | | |
 |---|---|
-| ✳️ **Claude** | Limites d'abonnement 5 heures et 7 jours, part des tokens Claude Code par modèle, alerte avant d'atteindre la limite. |
-| ✉️ **Gmail** | Nombre de non-lus et les 5 derniers messages. Un clic ouvre la conversation dans le bon compte. |
-| 📅 **Calendrier** | Événement en cours, les suivants, bouton « Rejoindre » pour les visios. La languette s'ouvre seule 5 minutes avant une réunion. |
-| 🌤️ **Météo** | Conditions actuelles, prochaines heures et trois jours, via Open-Meteo. |
-| 🎵 **Musique** | Webradios sur le Mac ou sur des enceintes KEF LS50 Wireless II, titre en cours, photo de l'artiste, envoi des écoutes à Last.fm. |
-| 📋 **Presse-papiers** | Les 20 dernières copies, texte, images et fichiers. Les mots de passe copiés depuis un gestionnaire sont ignorés. |
-| 📝 **Notes** | Des notes de texte brut, rapides, façon Tot, chiffrées sur le disque. |
-| ✅ **Tâches** | La liste Rappels d'Apple, ou une liste propre à Toolbar. |
-| 🔄 **Synchro** | Notes, tâches et réglages partagés entre vos Macs par iCloud Drive, chiffrés de bout en bout par une phrase secrète. |
+| ✳️ **Claude** | 5-hour and 7-day subscription limits, Claude Code token share by model, and an alert before you hit a limit. |
+| ✉️ **Gmail** | Unread count and the 5 latest messages. One click opens the conversation in the right account. |
+| 📅 **Calendar** | Current event, what's next, and a "Join" button for video calls. The tab opens by itself 5 minutes before a meeting. |
+| 🌤️ **Weather** | Current conditions, the next few hours and three days ahead, from Open-Meteo. |
+| 🎵 **Music** | Web radio on the Mac or on KEF LS50 Wireless II speakers, current track, artist photo, and scrobbling to Last.fm. |
+| 📋 **Clipboard** | Your last 20 copies: text, images and files. Passwords copied from a password manager are skipped. |
+| 📝 **Notes** | Quick plain-text notes in the spirit of Tot, encrypted on disk. |
+| ✅ **Tasks** | Your Apple Reminders list, or a list of Toolbar's own. |
+| 🔄 **Sync** | Notes, tasks and settings shared between your Macs through iCloud Drive, end-to-end encrypted with a passphrase. |
 
 <p align="center">
-  <img src="docs/images/google-meteo.png" alt="Volets Gmail et Météo" width="440">
-  <img src="docs/images/notes-taches.png" alt="Volets Notes et Tâches" width="440">
+  <img src="docs/images/google-meteo.png" alt="Gmail and Weather panels" width="440">
+  <img src="docs/images/notes-taches.png" alt="Notes and Tasks panels" width="440">
 </p>
 <p align="center">
-  <img src="docs/images/presse-papiers-rappel.png" alt="Presse-papiers et rappel avant une réunion" width="440">
-  <img src="docs/images/kef.png" alt="Commandes des enceintes KEF" width="300">
+  <img src="docs/images/presse-papiers-rappel.png" alt="Clipboard and a meeting reminder" width="440">
+  <img src="docs/images/kef.png" alt="KEF speaker controls" width="300">
 </p>
 
-<sub>Captures générées par les tests avec des données fictives. Le flou du verre Liquid Glass, composé par macOS, n'y apparaît pas.</sub>
+<sub>Screenshots are generated by the test suite with made-up data. The interface is in French. The Liquid Glass blur is composited by macOS and does not show up in them.</sub>
 
-## Vie privée
+## Privacy
 
-- **Aucun serveur.** Toolbar parle directement à Google, Open-Meteo, Last.fm et à vos enceintes. Rien ne transite ailleurs.
-- **Lecture seule côté Google** : en-têtes des mails (jamais leur contenu) et événements de l'agenda.
-- **Limites Claude** lues par la commande `claude` elle-même, sans jamais toucher aux jetons de Claude Code.
-- **Identifiants dans le Trousseau**, notes chiffrées en AES-GCM, synchronisation chiffrée avant de quitter le Mac.
-- **Vos propres clés** : chacun crée son client Google et sa clé Last.fm. Le dépôt n'en contient aucune.
+- **No server.** Toolbar talks directly to Google, Open-Meteo, Last.fm and your speakers. Nothing goes anywhere else.
+- **Read-only Google access**: mail headers (never message bodies) and calendar events.
+- **Claude limits** come from the `claude` command itself. Toolbar never touches Claude Code's tokens.
+- **Credentials live in the Keychain**, notes are encrypted with AES-GCM, and sync data is encrypted before it leaves the Mac.
+- **Bring your own keys**: everyone creates their own Google client and Last.fm key. This repository contains none.
 
-## Installer
+## Install
 
-Prérequis : macOS 15 ou plus, Xcode 26 ou plus, et [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+Requirements: macOS 15 or later, Xcode 26 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 
 ```sh
 git clone https://github.com/WedooitScom/toolbar.git
@@ -66,19 +66,19 @@ cd toolbar
 scripts/install.sh
 ```
 
-Le script compile l'app, l'installe dans `/Applications` et la lance. Ensuite, tout se règle dans l'app :
+The script builds the app, installs it in `/Applications` and launches it. Everything else is set up in the app:
 
-- **Gmail et Calendrier** : créez vos identifiants Google en suivant [docs/GOOGLE_SETUP.md](docs/GOOGLE_SETUP.md).
-- **Last.fm** : créez une clé sur [last.fm/api](https://www.last.fm/api/account/create), puis collez-la dans les réglages.
-- **Enceintes KEF** : indiquez leur adresse IP dans les réglages de la musique.
-- **Signature stable** (facultatif) : copiez `Config/Local.xcconfig.example` en `Config/Local.xcconfig` avec votre équipe Apple, pour éviter une demande d'accès au Trousseau à chaque compilation.
+- **Gmail and Calendar**: create your Google credentials by following [docs/GOOGLE_SETUP.md](docs/GOOGLE_SETUP.md) (in French).
+- **Last.fm**: create a key at [last.fm/api](https://www.last.fm/api/account/create), then paste it into the settings.
+- **KEF speakers**: enter their IP address in the music settings.
+- **Stable signing** (optional): copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your Apple team, so the Keychain stops asking for access after every build.
 
-## Sous le capot
+## Under the hood
 
-SwiftUI et AppKit, Swift 6 en concurrence stricte, sans aucune dépendance externe. Panneaux `NSPanel` non activants, Liquid Glass avec repli sur les matériaux classiques, EventKit, CryptoKit, plus de 190 tests.
+SwiftUI and AppKit, Swift 6 with strict concurrency, and no external dependencies. Non-activating `NSPanel`s, Liquid Glass with a fallback to classic materials, EventKit, CryptoKit, and more than 190 tests.
 
-Architecture, sources de données, fichiers conservés et détails de la synchronisation : [docs/TECHNIQUE.md](docs/TECHNIQUE.md).
+Architecture, data sources, stored files and sync details: [docs/TECHNIQUE.md](docs/TECHNIQUE.md) (in French).
 
 ---
 
-<sub>Projet personnel, construit avec <a href="https://claude.com/claude-code">Claude Code</a>.</sub>
+<sub>A personal project, built with <a href="https://claude.com/claude-code">Claude Code</a>.</sub>
