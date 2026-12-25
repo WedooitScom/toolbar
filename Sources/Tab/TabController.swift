@@ -195,7 +195,7 @@ private final class TriggerView: NSView {
 
     override func isAccessibilityElement() -> Bool { true }
     override func accessibilityRole() -> NSAccessibility.Role? { .button }
-    override func accessibilityLabel() -> String? { "Déployer la languette Toolbar" }
+    override func accessibilityLabel() -> String? { String(localized: "Déployer la languette Toolbar") }
     override func accessibilityPerformPress() -> Bool {
         onActivate(false)
         return true

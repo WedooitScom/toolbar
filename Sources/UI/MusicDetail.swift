@@ -20,19 +20,21 @@ struct MusicDetail: View {
     private var fallback: (title: String, detail: String?) {
         if music.output == .mac {
             return switch music.player.state {
-            case .playing: (music.macStation?.title ?? "Radio", "Titre non communiqué")
-            case .connecting: (music.macStation?.title ?? "Radio", "Connexion…")
-            case .stopped, .failed: (music.macStation?.title ?? "Rien en lecture", music.macStation == nil ? nil : "À l’arrêt")
+            case .playing: (music.macStation?.title ?? String(localized: "Radio"), String(localized: "Titre non communiqué"))
+            case .connecting: (music.macStation?.title ?? String(localized: "Radio"), String(localized: "Connexion…"))
+            case .stopped, .failed: (music.macStation?.title ?? String(localized: "Rien en lecture"),
+                                     music.macStation == nil ? nil : String(localized: "À l’arrêt"))
             }
         }
-        guard let status = music.speaker.status, !status.isStandby else { return ("Rien en lecture", nil) }
+        guard let status = music.speaker.status, !status.isStandby else { return (String(localized: "Rien en lecture"), nil) }
         if status.nowPlaying.playback != .stopped, let title = status.nowPlaying.title, !title.isEmpty {
             let isPaused = status.nowPlaying.playback == .paused
-            return (title, status.nowPlaying.artist ?? (isPaused ? "En pause" : status.nowPlaying.isLive ? "Titre non communiqué" : nil))
+            return (title, status.nowPlaying.artist
+                    ?? (isPaused ? String(localized: "En pause") : status.nowPlaying.isLive ? String(localized: "Titre non communiqué") : nil))
         }
         // Les autres entrées ne disent pas ce qu'elles jouent.
-        if let source = KefSource(rawValue: status.source), source != .wifi { return ("Entrée \(source.title)", nil) }
-        return ("Rien en lecture", nil)
+        if let source = KefSource(rawValue: status.source), source != .wifi { return (String(localized: "Entrée \(source.title)"), nil) }
+        return (String(localized: "Rien en lecture"), nil)
     }
 
     @ViewBuilder
@@ -69,7 +71,7 @@ struct MusicDetail: View {
     }
 
     @ViewBuilder
-    private func group(_ title: String, _ stations: [RadioStation]) -> some View {
+    private func group(_ title: LocalizedStringKey, _ stations: [RadioStation]) -> some View {
         if !stations.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(Theme.drawerDetail.weight(.semibold)).foregroundStyle(Theme.secondary)

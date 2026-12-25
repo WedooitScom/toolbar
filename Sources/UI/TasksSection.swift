@@ -42,8 +42,7 @@ struct TasksSection: View {
         } header: {
             Text("Tâches")
         } footer: {
-            Text("Rappels suit vos tâches sur tous vos appareils par iCloud. La liste Toolbar est chiffrée avec les notes "
-                 + "et suit la synchronisation de Toolbar.")
+            Text("Rappels suit vos tâches sur tous vos appareils par iCloud. La liste Toolbar est chiffrée avec les notes et suit la synchronisation de Toolbar.")
         }
         .onAppear { list = reminders.selectedList ?? "" }
     }

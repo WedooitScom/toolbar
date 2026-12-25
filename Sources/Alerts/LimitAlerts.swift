@@ -9,8 +9,8 @@ final class LimitAlerts {
 
         var name: String {
             switch self {
-            case .session: "5 h"
-            case .week: "7 jours"
+            case .session: String(localized: "5 h")
+            case .week: String(localized: "7 jours")
             }
         }
 
@@ -83,20 +83,21 @@ final class LimitAlerts {
                 // Fenêtre changée avant l'heure prévue : la notification programmée serait fausse.
                 notifier.cancel(ids: [kind.resetID])
                 if isAuthorized, window.used < Double(threshold) {
-                    notifier.post(id: kind.resetID, title: "Limite \(kind.name) de Claude réinitialisée",
-                                  body: "Utilisation actuelle : \(Int(window.used)) %.", target: .claude, at: nil)
+                    notifier.post(id: kind.resetID, title: String(localized: "Limite \(kind.name) de Claude réinitialisée"),
+                                  body: String(localized: "Utilisation actuelle : \(Int(window.used)) %."), target: .claude, at: nil)
                 }
             }
             // Sinon, la notification programmée a été montrée à l'heure : la nouvelle fenêtre le confirme.
             defaults.removeObject(forKey: kind.stateKey)
         }
         guard isAuthorized, window.used >= Double(threshold), alertedWindow(kind) == nil, resetsAt > now else { return }
-        let time = resetsAt.formatted(Date.FormatStyle(date: calendar.isDate(resetsAt, inSameDayAs: now) ? .omitted : .abbreviated,
-                                                       time: .shortened).locale(Locale(identifier: "fr_FR")))
-        notifier.post(id: kind.thresholdID, title: "Limite \(kind.name) de Claude : \(Int(window.used)) % utilisés",
-                      body: "Réinitialisation \(calendar.isDate(resetsAt, inSameDayAs: now) ? "à" : "le") \(time).", target: .claude, at: nil)
-        notifier.post(id: kind.resetID, title: "Limite \(kind.name) de Claude réinitialisée",
-                      body: "Vous pouvez de nouveau utiliser Claude.", target: .claude, at: resetsAt)
+        let today = calendar.isDate(resetsAt, inSameDayAs: now)
+        let time = resetsAt.formatted(Date.FormatStyle(date: today ? .omitted : .abbreviated, time: .shortened).locale(Format.locale))
+        notifier.post(id: kind.thresholdID, title: String(localized: "Limite \(kind.name) de Claude : \(Int(window.used)) % utilisés"),
+                      body: today ? String(localized: "Réinitialisation à \(time).") : String(localized: "Réinitialisation le \(time)."),
+                      target: .claude, at: nil)
+        notifier.post(id: kind.resetID, title: String(localized: "Limite \(kind.name) de Claude réinitialisée"),
+                      body: String(localized: "Vous pouvez de nouveau utiliser Claude."), target: .claude, at: resetsAt)
         defaults.set(resetsAt.timeIntervalSince1970, forKey: kind.stateKey)
     }
 

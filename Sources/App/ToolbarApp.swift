@@ -69,8 +69,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Export en clair, choisi par l'utilisateur : la sauvegarde chiffrée ne se lit pas sur un autre Mac.
     func exportNotes() {
         let panel = NSSavePanel()
-        panel.title = "Exporter les notes"
-        panel.nameFieldStringValue = "Notes Toolbar.txt"
+        panel.title = String(localized: "Exporter les notes")
+        panel.nameFieldStringValue = String(localized: "Notes Toolbar.txt")
         panel.allowedContentTypes = [.plainText]
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -85,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func openSettings() {
         if settingsWindow == nil {
             let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
-            window.title = "Réglages de Toolbar"
+            window.title = String(localized: "Réglages de Toolbar")
             window.styleMask = [.titled, .closable, .resizable]
             window.isReleasedWhenClosed = false
             window.center()

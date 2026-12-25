@@ -88,7 +88,8 @@ struct NotesDetail: View {
         .help(index < 9 ? "Note \(index + 1) (⌘\(index + 1))" : "Note \(index + 1)")
         // Le contenu n'est jamais lu à voix haute ailleurs que dans l'éditeur.
         .accessibilityElement()
-        .accessibilityLabel("Note \(index + 1)\(note.text.isEmpty ? ", vide" : ", \(note.text.count) caractères")")
+        .accessibilityLabel(note.text.isEmpty ? String(localized: "Note \(index + 1), vide")
+                                                : String(localized: "Note \(index + 1), \(note.text.count) caractères"))
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { model.select(note.id) }
         .accessibilityAction(named: "Vider") { model.clear(note.id) }
@@ -149,7 +150,7 @@ struct NotesDetail: View {
         .font(Theme.drawerDetail)
     }
 
-    private func icon(_ name: String, label: String, action: @escaping () -> Void) -> some View {
+    private func icon(_ name: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: name).frame(width: 22, height: 22).contentShape(.rect)
         }

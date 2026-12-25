@@ -40,10 +40,10 @@ enum TaskError: Error, Equatable, Sendable {
 
     var message: String {
         switch self {
-        case .denied: "Accès à Rappels refusé. Autorisez Toolbar dans Réglages Système > Confidentialité et sécurité > Rappels."
-        case .unavailable: "Rappels n’est pas disponible sur ce Mac."
-        case .noList: "Aucune liste Rappels : choisissez-en une dans les Réglages."
-        case .failed(let text): "Rappels : \(text)"
+        case .denied: String(localized: "Accès à Rappels refusé. Autorisez Toolbar dans Réglages Système > Confidentialité et sécurité > Rappels.")
+        case .unavailable: String(localized: "Rappels n’est pas disponible sur ce Mac.")
+        case .noList: String(localized: "Aucune liste Rappels : choisissez-en une dans les Réglages.")
+        case .failed(let text): String(localized: "Rappels : \(text)")
         }
     }
 }

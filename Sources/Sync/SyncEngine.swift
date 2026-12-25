@@ -184,7 +184,7 @@ final class SyncEngine {
     /// Première activation sur ce Mac, ou nouvelle phrase après un changement ailleurs.
     func enable(passphrase: String) async {
         guard passphrase.count >= SyncCrypto.minimumPassphrase else {
-            status = .needsPassphrase("Au moins \(SyncCrypto.minimumPassphrase) caractères.")
+            status = .needsPassphrase(String(localized: "Au moins \(SyncCrypto.minimumPassphrase) caractères."))
             return
         }
         guard folder.isAvailable else { status = .noICloud; return }
@@ -193,7 +193,7 @@ final class SyncEngine {
         let existing: Data?
         switch folder.read(Self.notesFile, presenter: presenter) {
         case .downloading:
-            status = .needsPassphrase("Le fichier synchronisé est en cours de téléchargement par iCloud. Réessayez dans un instant.")
+            status = .needsPassphrase(String(localized: "Le fichier synchronisé est en cours de téléchargement par iCloud. Réessayez dans un instant."))
             return
         case .missing: existing = nil
         case .data(let data): existing = data
@@ -218,9 +218,9 @@ final class SyncEngine {
 
     /// Nouveau sel et nouvelle clé ; les deux fichiers sont rechiffrés. Les autres Macs demanderont la nouvelle phrase.
     func changePassphrase(to passphrase: String) async -> String? {
-        guard passphrase.count >= SyncCrypto.minimumPassphrase else { return "Au moins \(SyncCrypto.minimumPassphrase) caractères." }
+        guard passphrase.count >= SyncCrypto.minimumPassphrase else { return String(localized: "Au moins \(SyncCrypto.minimumPassphrase) caractères.") }
         await sync()
-        guard case .upToDate = status, let old = try? keys.load() else { return "Synchronisez d’abord : \(statusText)" }
+        guard case .upToDate = status, let old = try? keys.load() else { return String(localized: "Synchronisez d’abord : \(statusText)") }
         isBusy = true
         defer { isBusy = false }
         do throws(SyncError) {
@@ -367,12 +367,13 @@ final class SyncEngine {
 
     var statusText: String {
         switch status {
-        case .off: "Désactivée"
-        case .noICloud: "iCloud Drive n’est pas activé sur ce Mac."
-        case .needsPassphrase(let message): message ?? "Phrase secrète requise sur ce Mac."
-        case .waiting: "En attente d’iCloud : téléchargement en cours."
-        case .syncing: "Synchronisation…"
-        case .upToDate(let date): "À jour, \(date.formatted(date: .omitted, time: .shortened))"
+        case .off: String(localized: "Désactivée")
+        case .noICloud: String(localized: "iCloud Drive n’est pas activé sur ce Mac.")
+        case .needsPassphrase(let message): message ?? String(localized: "Phrase secrète requise sur ce Mac.")
+        case .waiting: String(localized: "En attente d’iCloud : téléchargement en cours.")
+        case .syncing: String(localized: "Synchronisation…")
+        case .upToDate(let date):
+            String(localized: "À jour, \(date.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(Format.locale)))")
         case .failed(let message): message
         }
     }

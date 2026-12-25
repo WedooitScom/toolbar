@@ -79,7 +79,7 @@ struct GaugeView: View {
         case .mail: googleValue(panel.mail) { Format.compact($0.unread) }
         case .agenda: googleValue(panel.agenda) { $0.next.map { Format.shortWhen($0) } ?? "—" }
         case .music: music.active == nil ? "—" : music.mac.isPlaying ? "Mac" : "KEF"
-        case .clipboard: clipboard.map { $0.isPaused ? "Pause" : $0.items.isEmpty ? "—" : Format.compact($0.items.count) } ?? "—"
+        case .clipboard: clipboard.map { $0.isPaused ? String(localized: "Pause") : $0.items.isEmpty ? "—" : Format.compact($0.items.count) } ?? "—"
         case .notes: notes.map { Format.compact($0.notes.count) } ?? "—"
         case .tasks: tasks.map { $0.open.isEmpty ? "—" : Format.compact($0.open.count) } ?? "—"
         }
@@ -107,17 +107,21 @@ struct GaugeView: View {
 
     private var accessibilityLabel: String {
         switch item {
-        case .claude: panel.limits.limits?.session == nil ? "Claude, limite non disponible"
-                                                          : "Claude, \(value) de la limite 5 heures utilisés"
-        case .weather: "Météo, \(panel.weather.report.map { "\($0.condition.label), \(value)" } ?? "non disponible")"
-        case .mail: needsAttention ? "Gmail, action requise" : "Gmail, non lus : \(value)"
-        case .agenda: needsAttention ? "Calendrier, action requise" : "Calendrier, prochain événement : \(value)"
-        case .music: music.active.map { "Musique, \([$0.title, $0.artist ?? $0.station].compactMap(\.self).joined(separator: ", ")), sur \(value)" }
-            ?? "Musique, rien en lecture"
-        case .clipboard: clipboard?.isPaused == true ? "Presse-papiers, en pause"
-                                                     : "Presse-papiers, \(clipboard?.items.count ?? 0) copies récentes"
-        case .notes: "Notes, \(notes?.notes.count ?? 0)"
-        case .tasks: "Tâches, \(tasks?.open.count ?? 0) à faire"
+        case .claude: panel.limits.limits?.session == nil ? String(localized: "Claude, limite non disponible")
+                                                          : String(localized: "Claude, \(value) de la limite 5 heures utilisés")
+        case .weather: panel.weather.report.map { String(localized: "Météo, \($0.condition.label), \(value)") }
+            ?? String(localized: "Météo, non disponible")
+        case .mail: needsAttention ? String(localized: "Gmail, action requise") : String(localized: "Gmail, non lus : \(value)")
+        case .agenda: needsAttention ? String(localized: "Calendrier, action requise")
+                                     : String(localized: "Calendrier, prochain événement : \(value)")
+        case .music: music.active.map { active in
+            let playing = [active.title, active.artist ?? active.station].compactMap(\.self).joined(separator: ", ")
+            return String(localized: "Musique, \(playing), sur \(value)")
+        } ?? String(localized: "Musique, rien en lecture")
+        case .clipboard: clipboard?.isPaused == true ? String(localized: "Presse-papiers, en pause")
+                                                     : String(localized: "Presse-papiers, \(clipboard?.items.count ?? 0) copies récentes")
+        case .notes: String(localized: "Notes, \(notes?.notes.count ?? 0)")
+        case .tasks: String(localized: "Tâches, \(tasks?.open.count ?? 0) à faire")
         }
     }
 }

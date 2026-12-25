@@ -7,9 +7,9 @@ enum WeatherError: Error, Equatable {
 
     var message: String {
         switch self {
-        case .network(let detail): "Réseau indisponible : \(detail)"
-        case .server(let reason): "Erreur Open-Meteo : \(reason)"
-        case .unreadable: "Réponse Open-Meteo illisible."
+        case .network(let detail): String(localized: "Réseau indisponible : \(detail)")
+        case .server(let reason): String(localized: "Erreur Open-Meteo : \(reason)")
+        case .unreadable: String(localized: "Réponse Open-Meteo illisible.")
         }
     }
 }
@@ -34,7 +34,7 @@ struct WeatherClient: Sendable {
             var results: [Place]?
         }
         let reply = try await get("https://geocoding-api.open-meteo.com/v1/search", [
-            ("name", name), ("count", "6"), ("language", "fr"), ("format", "json"),
+            ("name", name), ("count", "6"), ("language", AppLanguage.isEnglish ? "en" : "fr"), ("format", "json"),
         ], as: Reply.self)
         return (reply.results ?? []).map {
             WeatherPlace(id: $0.id, name: $0.name, detail: [$0.admin1, $0.country].compactMap { $0 }.joined(separator: ", "),
@@ -101,7 +101,7 @@ struct WeatherClient: Sendable {
         let data: Data, response: URLResponse
         do { (data, response) = try await send(request) } catch { throw WeatherError.network(error.localizedDescription) }
         guard let status = (response as? HTTPURLResponse)?.statusCode, status == 200 else {
-            throw WeatherError.server((try? JSONDecoder().decode(WeatherFailure.self, from: data))?.reason ?? "sans détail")
+            throw WeatherError.server((try? JSONDecoder().decode(WeatherFailure.self, from: data))?.reason ?? String(localized: "sans détail"))
         }
         guard let value = try? JSONDecoder().decode(type, from: data) else { throw WeatherError.unreadable }
         return value

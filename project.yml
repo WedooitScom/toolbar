@@ -53,6 +53,8 @@ targets:
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
+        # Textes : App/Localizable.xcstrings (français, langue de développement, et anglais).
+        CFBundleLocalizations: [fr, en]
         NSLocalNetworkUsageDescription: Toolbar pilote vos enceintes KEF sur le réseau local.
         NSRemindersFullAccessUsageDescription: Toolbar affiche et coche les tâches de votre liste Rappels.
         # HTTP en clair seulement vers le réseau local : l'API des enceintes n'a pas de HTTPS.

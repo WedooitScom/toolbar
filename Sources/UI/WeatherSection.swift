@@ -48,7 +48,7 @@ struct WeatherSection: View {
         Task {
             do {
                 results = try await WeatherClient().search(trimmed)
-                if results.isEmpty { message = "Aucune ville trouvée." }
+                if results.isEmpty { message = String(localized: "Aucune ville trouvée.") }
             } catch {
                 results = []
                 message = (error as? WeatherError)?.message ?? error.localizedDescription

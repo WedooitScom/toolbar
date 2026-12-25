@@ -18,7 +18,7 @@ struct ClaudeDetail: View {
         }
     }
 
-    private func heading(_ text: String) -> some View {
+    private func heading(_ text: LocalizedStringKey) -> some View {
         Text(text).font(Theme.drawerDetail.weight(.semibold)).foregroundStyle(Theme.secondary)
             .accessibilityAddTraits(.isHeader)
     }
@@ -73,7 +73,7 @@ private struct LimitsDetail: View {
 }
 
 private struct LimitRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let window: SubscriptionLimits.Window?
     let now: Date
 

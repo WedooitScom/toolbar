@@ -6,7 +6,7 @@ struct ReminderCard: View {
     let model: TabModel
     let open: (URL) -> Void
 
-    private var title: String { reminder.event.title.isEmpty ? "(sans titre)" : reminder.event.title }
+    private var title: String { reminder.event.title.isEmpty ? String(localized: "(sans titre)") : reminder.event.title }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -51,9 +51,9 @@ struct ReminderCard: View {
     static func countdown(to start: Date, now: Date) -> String {
         let minutes = Int((start.timeIntervalSince(now) / 60).rounded(.up))
         switch minutes {
-        case 1...: return "Dans \(minutes) min"
-        case 0: return "Commence maintenant"
-        default: return "Commencé depuis \(-minutes) min"
+        case 1...: return String(localized: "Dans \(minutes) min")
+        case 0: return String(localized: "Commence maintenant")
+        default: return String(localized: "Commencé depuis \(-minutes) min")
         }
     }
 }

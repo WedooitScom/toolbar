@@ -4,6 +4,22 @@ import Testing
 @testable import ToolbarKit
 
 private let outputFolder = ProcessInfo.processInfo.environment["PANEL_SNAPSHOT_DIR"]
+/// `en` : captures en anglais, avec les textes de l'app compilée (build/Build/Products/Debug). À lancer seul
+/// (`-only-testing:ToolbarTests/renderTab(scenario:variant:)`) : le choix vaut pour tout le processus de test.
+private let snapshotLanguage = ProcessInfo.processInfo.environment["PANEL_SNAPSHOT_LANGUAGE"]
+
+/// Hors de l'app, `Bundle.main` est l'outil de test : il est remplacé par l'app compilée, et la langue est posée
+/// dans le domaine des arguments, en mémoire seulement, comme `-AppleLanguages (en)`. Rien n'est écrit sur le disque.
+@MainActor
+private let useSnapshotLanguage: Void = {
+    guard let snapshotLanguage else { return }
+    let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    guard let app = Bundle(url: root.appending(path: "build/Build/Products/Debug/Toolbar.app")),
+          let method = class_getClassMethod(Bundle.self, #selector(getter: Bundle.main)) else { return }
+    UserDefaults.standard.setVolatileDomain([AppLanguage.key: [snapshotLanguage]], forName: UserDefaults.argumentDomain)
+    let main: @convention(block) (AnyObject) -> Bundle = { _ in app }
+    method_setImplementation(method, imp_implementationWithBlock(main))
+}()
 
 @MainActor
 private func samplePanel() -> PanelState {
@@ -186,6 +202,7 @@ private func sampleTasks(_ scenario: String) async -> TasksModel {
                   "meteo", "meteo-sans-ville", "presse-papiers", "presse-papiers-vide", "presse-papiers-plein", "notes", "notes-illisibles", "taches", "taches-activer", "rappel", "rappel-sans-visio", "mac", "mac-arret", "mac-initiales", "mac-sans-titre", "kef", "kef-tv", "kef-veille", "kef-injoignable", "kef-refus"],
       ["clair", "sombre", "charge", "opaque", "contraste", "bleu", "jaune"])
 func renderTab(scenario: String, variant: String) async throws {
+    useSnapshotLanguage
     let model = TabModel()
     model.panel = samplePanel()
     // Hauteur de la fenêtre de rendu.
@@ -244,13 +261,14 @@ func renderTab(scenario: String, variant: String) async throws {
     let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
     view.cacheDisplay(in: view.bounds, to: bitmap)
     let png = try #require(bitmap.representation(using: .png, properties: [:]))
-    try png.write(to: URL(filePath: outputFolder!).appending(path: "verre-absent-\(variant)-\(scenario).png"))
+    try png.write(to: URL(filePath: outputFolder!).appending(path: "verre-absent-\(variant)-\(scenario)\(snapshotLanguage.map { "-\($0)" } ?? "").png"))
 }
 
 /// Badge de la barre de menus, agrandi trois fois.
 @MainActor
 @Test(.enabled(if: outputFolder != nil), arguments: ["mac", "mac-sans-titre", "mac-arret"])
 func renderBadge(scenario: String) async throws {
+    useSnapshotLanguage
     let music = sampleMusic(scenario)
     try await Task.sleep(for: .milliseconds(200))
     let renderer = ImageRenderer(content: MenuBarLabel(limits: samplePanel().limits.limits, music: music)
@@ -258,7 +276,7 @@ func renderBadge(scenario: String) async throws {
     renderer.scale = 3
     let image = try #require(renderer.cgImage)
     let png = try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
-    try png.write(to: URL(filePath: outputFolder!).appending(path: "barre-\(scenario).png"))
+    try png.write(to: URL(filePath: outputFolder!).appending(path: "barre-\(scenario)\(snapshotLanguage.map { "-\($0)" } ?? "").png"))
 }
 
 /// Un clic sur une jauge agit alors que le panneau n'est jamais la fenêtre active.

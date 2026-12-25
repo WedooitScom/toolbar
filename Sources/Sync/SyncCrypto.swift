@@ -17,13 +17,13 @@ enum SyncError: Error, Equatable, Sendable {
 
     var message: String {
         switch self {
-        case .wrongPassphrase: "Phrase secrète incorrecte. Rien n’a été modifié."
-        case .futureVersion: "Fichier écrit par une version plus récente de Toolbar : mettez cette app à jour. Rien n’a été modifié."
-        case .corrupt: "Fichier synchronisé illisible. Il est conservé tel quel."
-        case .keychain(let status): "Trousseau indisponible (\(status))."
-        case .derivation: "Dérivation de la clé impossible."
-        case .passphraseChanged: "La phrase secrète a été changée sur un autre Mac : saisissez la nouvelle."
-        case .writeFailed: "Écriture dans iCloud Drive impossible."
+        case .wrongPassphrase: String(localized: "Phrase secrète incorrecte. Rien n’a été modifié.")
+        case .futureVersion: String(localized: "Fichier écrit par une version plus récente de Toolbar : mettez cette app à jour. Rien n’a été modifié.")
+        case .corrupt: String(localized: "Fichier synchronisé illisible. Il est conservé tel quel.")
+        case .keychain(let status): String(localized: "Trousseau indisponible (\(status)).")
+        case .derivation: String(localized: "Dérivation de la clé impossible.")
+        case .passphraseChanged: String(localized: "La phrase secrète a été changée sur un autre Mac : saisissez la nouvelle.")
+        case .writeFailed: String(localized: "Écriture dans iCloud Drive impossible.")
         }
     }
 }

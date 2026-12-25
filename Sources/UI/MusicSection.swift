@@ -55,11 +55,11 @@ struct MusicSection: View {
         let outputs = [station.stream == nil ? nil : MusicOutput.mac.title, station.airableID == nil ? nil : MusicOutput.kef.title]
         return VStack(alignment: .leading) {
             Text(station.title)
-            Text(outputs.compactMap(\.self).joined(separator: " et ")).font(.caption).foregroundStyle(.secondary)
+            Text(outputs.compactMap(\.self).formatted(.list(type: .and).locale(Format.locale))).font(.caption).foregroundStyle(.secondary)
         }
     }
 
-    private func button(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+    private func button(_ symbol: String, _ label: LocalizedStringKey, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol) }
             .buttonStyle(.borderless).help(label).accessibilityLabel(label)
     }
@@ -75,10 +75,10 @@ struct MusicSection: View {
             let (onSpeaker, onMac) = await (speaker, browser)
             results = RadioSearch.merge(speaker: onSpeaker ?? [], browser: onMac ?? [])
             message = switch (onSpeaker, onMac) {
-            case (nil, nil): "Recherche impossible. Vérifiez la connexion."
-            case (nil, _): "Enceinte injoignable : radios du Mac seulement."
-            case (_, nil): "Annuaire Radio Browser injoignable : radios de l’enceinte seulement."
-            default: results.isEmpty ? "Aucune radio trouvée." : nil
+            case (nil, nil): String(localized: "Recherche impossible. Vérifiez la connexion.")
+            case (nil, _): String(localized: "Enceinte injoignable : radios du Mac seulement.")
+            case (_, nil): String(localized: "Annuaire Radio Browser injoignable : radios de l’enceinte seulement.")
+            default: results.isEmpty ? String(localized: "Aucune radio trouvée.") : nil
             }
             isSearching = false
         }

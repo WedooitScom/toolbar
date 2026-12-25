@@ -19,22 +19,22 @@ enum GoogleError: Error, Equatable {
 
     var message: String {
         switch self {
-        case .notConfigured: "Identifiants Google non renseignés."
-        case .notConnected: "Compte Google non connecté."
-        case .sessionExpired: "Session Google expirée. Reconnectez-vous."
-        case .accessDenied: "Accès refusé. Autorisez l’app et vérifiez que votre compte y a droit (utilisateur test)."
-        case .missingPermission: "Autorisation manquante. Reconnectez-vous en cochant toutes les cases."
-        case .apiDisabled: "API non activée dans votre projet Google Cloud."
-        case .rateLimited: "Trop de requêtes. Nouvel essai automatique."
-        case .invalidClient: "ID client ou code secret refusé par Google."
-        case .timedOut: "Délai de connexion dépassé. Réessayez."
-        case .cannotOpenBrowser: "Impossible d’ouvrir le navigateur."
-        case .loopback(let detail): "Écoute locale impossible : \(detail)"
-        case .network(let detail): "Réseau indisponible : \(detail)"
-        case .server(let status, let message): "Erreur Google \(status) : \(message)"
-        case .unreadableResponse: "Réponse Google illisible."
+        case .notConfigured: String(localized: "Identifiants Google non renseignés.")
+        case .notConnected: String(localized: "Compte Google non connecté.")
+        case .sessionExpired: String(localized: "Session Google expirée. Reconnectez-vous.")
+        case .accessDenied: String(localized: "Accès refusé. Autorisez l’app et vérifiez que votre compte y a droit (utilisateur test).")
+        case .missingPermission: String(localized: "Autorisation manquante. Reconnectez-vous en cochant toutes les cases.")
+        case .apiDisabled: String(localized: "API non activée dans votre projet Google Cloud.")
+        case .rateLimited: String(localized: "Trop de requêtes. Nouvel essai automatique.")
+        case .invalidClient: String(localized: "ID client ou code secret refusé par Google.")
+        case .timedOut: String(localized: "Délai de connexion dépassé. Réessayez.")
+        case .cannotOpenBrowser: String(localized: "Impossible d’ouvrir le navigateur.")
+        case .loopback(let detail): String(localized: "Écoute locale impossible : \(detail)")
+        case .network(let detail): String(localized: "Réseau indisponible : \(detail)")
+        case .server(let status, let message): String(localized: "Erreur Google \(status) : \(message)")
+        case .unreadableResponse: String(localized: "Réponse Google illisible.")
         case .keychain(let status):
-            "Trousseau inaccessible : \(SecCopyErrorMessageString(status, nil) as String? ?? String(status))"
+            String(localized: "Trousseau inaccessible : \(SecCopyErrorMessageString(status, nil) as String? ?? String(status))")
         }
     }
 
@@ -49,7 +49,7 @@ enum GoogleError: Error, Equatable {
         case "invalid_grant": return .sessionExpired
         case "invalid_client", "unauthorized_client", "deleted_client": return .invalidClient
         case "access_denied": return .accessDenied
-        default: return .server(status: status, message: body?.error_description ?? body?.error ?? "sans détail")
+        default: return .server(status: status, message: body?.error_description ?? body?.error ?? String(localized: "sans détail"))
         }
     }
 
@@ -74,6 +74,6 @@ enum GoogleError: Error, Equatable {
             return .rateLimited
         }
         if status == 401 { return .sessionExpired }
-        return .server(status: status, message: content?.message ?? "sans détail")
+        return .server(status: status, message: content?.message ?? String(localized: "sans détail"))
     }
 }

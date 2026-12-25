@@ -15,6 +15,8 @@ final class MemoryDefaults: UserDefaults {
     override func object(forKey key: String) -> Any? { values[key] }
     override func string(forKey key: String) -> String? { values[key] as? String }
     override func data(forKey key: String) -> Data? { values[key] as? Data }
+    /// Le domaine propre de l'app, sans les valeurs globales du système.
+    override func persistentDomain(forName domainName: String) -> [String: Any]? { values }
 }
 
 /// Enceinte simulée, calquée sur la forme des réponses réelles.

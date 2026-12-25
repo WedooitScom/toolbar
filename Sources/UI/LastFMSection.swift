@@ -49,10 +49,10 @@ struct LastFMSection: View {
     }
 
     private var status: String {
-        if lastfm.isConnecting { return "Autorisation en attente dans le navigateur…" }
-        guard lastfm.credentials != nil else { return "Non configuré" }
-        guard lastfm.isConnected else { return "Non connecté" }
-        return lastfm.needsReconnection ? "Session expirée" : "Connecté : \(lastfm.credentials?.user ?? "")"
+        if lastfm.isConnecting { return String(localized: "Autorisation en attente dans le navigateur…") }
+        guard lastfm.credentials != nil else { return String(localized: "Non configuré") }
+        guard lastfm.isConnected else { return String(localized: "Non connecté") }
+        return lastfm.needsReconnection ? String(localized: "Session expirée") : String(localized: "Connecté : \(lastfm.credentials?.user ?? "")")
     }
 
     @ViewBuilder

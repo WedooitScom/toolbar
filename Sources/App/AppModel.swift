@@ -112,8 +112,8 @@ final class AppModel {
             await notifications.refresh()
             guard notifications.isAuthorized else { return }
             let event = reminder.event
-            notifications.notifier.post(id: "reminder-\(reminder.key)", title: event.title.isEmpty ? "Réunion" : event.title,
-                                        body: "\(ReminderCard.countdown(to: event.start, now: .now)), à \(Format.time(event.start)).",
+            notifications.notifier.post(id: "reminder-\(reminder.key)", title: event.title.isEmpty ? String(localized: "Réunion") : event.title,
+                                        body: String(localized: "\(ReminderCard.countdown(to: event.start, now: .now)), à \(Format.time(event.start))."),
                                         target: .agenda, at: nil)
         }
     }
@@ -265,8 +265,7 @@ final class AppModel {
         panel.googleNotice = nil
         do {
             if try await !session.disconnect() {
-                panel.googleNotice = "Déconnecté de ce Mac, mais Google n’a pas confirmé la révocation. "
-                    + "Vous pouvez retirer l’accès depuis votre compte Google."
+                panel.googleNotice = String(localized: "Déconnecté de ce Mac, mais Google n’a pas confirmé la révocation. Vous pouvez retirer l’accès depuis votre compte Google.")
             }
         } catch {
             panel.googleNotice = message(for: error)

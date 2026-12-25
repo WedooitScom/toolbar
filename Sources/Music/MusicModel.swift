@@ -4,7 +4,7 @@ import Observation
 enum MusicOutput: String, CaseIterable, Sendable {
     case mac, kef
 
-    var title: String { self == .mac ? "Ce Mac" : "KEF" }
+    var title: String { self == .mac ? String(localized: "Ce Mac") : "KEF" }
 }
 
 /// Ce qu'une sortie fait entendre.
@@ -196,7 +196,7 @@ final class MusicModel {
 
     /// Radio jouée par l'enceinte, d'après son identifiant, sinon son nom exact parmi les favoris.
     private func speakerStation(_ playing: NowPlaying) -> RadioStation? {
-        if let id = playing.airableID { return RadioCatalog.completed(RadioStation(title: playing.title ?? "Radio", airableID: id)) }
+        if let id = playing.airableID { return RadioCatalog.completed(RadioStation(title: playing.title ?? String(localized: "Radio"), airableID: id)) }
         return playing.isLive ? favorites.stations.first { $0.title == playing.title } : nil
     }
 

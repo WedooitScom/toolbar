@@ -27,20 +27,20 @@ struct DrawerView: View {
     private var title: String {
         switch item {
         case .claude: "Claude"
-        case .weather: model.panel.weather.place?.name ?? "Météo"
+        case .weather: model.panel.weather.place?.name ?? String(localized: "Météo")
         case .mail: "Gmail"
-        case .agenda: "Calendrier"
-        case .music: "Musique"
-        case .clipboard: "Presse-papiers"
-        case .notes: "Notes"
-        case .tasks: "Tâches"
+        case .agenda: String(localized: "Calendrier")
+        case .music: String(localized: "Musique")
+        case .clipboard: String(localized: "Presse-papiers")
+        case .notes: String(localized: "Notes")
+        case .tasks: String(localized: "Tâches")
         }
     }
 
     private var serviceLink: (String, URL)? {
         switch item {
-        case .mail: if case .loaded(let mail) = model.panel.mail, let url = mail.link { ("Ouvrir Gmail", url) } else { nil }
-        case .agenda: if case .loaded(let agenda) = model.panel.agenda, let url = agenda.link { ("Ouvrir l’agenda", url) } else { nil }
+        case .mail: if case .loaded(let mail) = model.panel.mail, let url = mail.link { (String(localized: "Ouvrir Gmail"), url) } else { nil }
+        case .agenda: if case .loaded(let agenda) = model.panel.agenda, let url = agenda.link { (String(localized: "Ouvrir l’agenda"), url) } else { nil }
         default: nil
         }
     }
@@ -83,17 +83,19 @@ struct DrawerView: View {
 }
 
 struct DrawerNote: View {
-    let text: String
-    init(_ text: String) { self.text = text }
+    let text: Text
+    init(_ key: LocalizedStringKey) { text = Text(key) }
+    /// Message déjà rédigé (erreur, état) : affiché tel quel.
+    @_disfavoredOverload init(_ text: String) { self.text = Text(text) }
 
     var body: some View {
-        Text(text).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+        text.foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
     }
 }
 
 /// Bouton en capsule de verre.
 struct DrawerButton: View {
-    let title: String
+    let title: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {
@@ -144,7 +146,7 @@ private struct GoogleDetail<Value: Equatable & Sendable, Content: View>: View {
     }
 
     @ViewBuilder
-    private func connection(_ message: String, _ title: String) -> some View {
+    private func connection(_ message: LocalizedStringKey, _ title: LocalizedStringKey) -> some View {
         if panel.isConnecting {
             DrawerNote("Autorisation en attente dans le navigateur…")
             DrawerButton(title: "Annuler", action: actions.cancelConnection)
@@ -168,7 +170,7 @@ private struct MailDetail: View {
     let open: (URL) -> Void
 
     var body: some View {
-        BigNumber(value: Format.full(mail.unread), label: mail.unread > 1 ? "Non lus" : "Non lu")
+        BigNumber(value: Format.full(mail.unread), label: mail.unread > 1 ? String(localized: "Non lus") : String(localized: "Non lu"))
         if !mail.messages.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(Array(mail.messages.enumerated()), id: \.offset) { row($1) }
@@ -184,8 +186,8 @@ private struct MailDetail: View {
     }
 
     private func row(_ message: MailSummary.Message) -> some View {
-        LinkRow(title: message.subject.isEmpty ? "(sans objet)" : message.subject, detail: message.sender,
-                trailing: message.date.map { Format.received($0) }, hint: "Ouvre la conversation dans Gmail", url: message.link, open: open)
+        LinkRow(title: message.subject.isEmpty ? String(localized: "(sans objet)") : message.subject, detail: message.sender,
+                trailing: message.date.map { Format.received($0) }, hint: String(localized: "Ouvre la conversation dans Gmail"), url: message.link, open: open)
     }
 }
 
@@ -196,7 +198,7 @@ private struct AgendaDetail: View {
     var body: some View {
         if let current = agenda.current {
             group("En cours") {
-                row(current, current.isAllDay ? "Toute la journée" : "Jusqu’à \(Format.time(current.end))")
+                row(current, current.isAllDay ? String(localized: "Toute la journée") : String(localized: "Jusqu’à \(Format.time(current.end))"))
             }
         }
         if agenda.upcoming.isEmpty {
@@ -208,7 +210,7 @@ private struct AgendaDetail: View {
         }
     }
 
-    private func group(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    private func group(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(Theme.drawerDetail.weight(.semibold)).foregroundStyle(Theme.secondary).accessibilityAddTraits(.isHeader)
             content()
@@ -217,15 +219,16 @@ private struct AgendaDetail: View {
 
     @ViewBuilder
     private func row(_ event: AgendaEvent, _ detail: String) -> some View {
-        let title = event.title.isEmpty ? "(sans titre)" : event.title
-        LinkRow(title: title, detail: detail, hint: "Ouvre l’événement dans Google Agenda", url: event.link, open: open)
+        let title = event.title.isEmpty ? String(localized: "(sans titre)") : event.title
+        LinkRow(title: title, detail: detail, hint: String(localized: "Ouvre l’événement dans Google Agenda"), url: event.link, open: open)
         if let meeting = event.meeting {
             let host = GoogleLinks.isGoogle(meeting) ? nil : meeting.host()
             HStack(spacing: 6) {
                 DrawerButton(title: "Rejoindre") { open(meeting) }
                     .font(Theme.drawerDetail)
                     .linkHover()
-                    .accessibilityLabel("Rejoindre la visio : \(title)\(host.map { ", sur \($0)" } ?? "")")
+                    .accessibilityLabel(host.map { String(localized: "Rejoindre la visio : \(title), sur \($0)") }
+                                        ?? String(localized: "Rejoindre la visio : \(title)"))
                 // Tronqué au début : la fin d'un nom de domaine dit à qui il appartient.
                 if let host {
                     Text(host).font(Theme.drawerDetail).foregroundStyle(Theme.secondary).lineLimit(1).truncationMode(.head)

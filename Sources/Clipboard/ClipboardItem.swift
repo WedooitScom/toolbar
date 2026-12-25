@@ -43,8 +43,8 @@ enum ClipboardFilter {
         "com.dashlane.Dashlane": "Dashlane",
         "com.dashlane.dashlanephonefinal": "Dashlane",
         "org.keepassxc.keepassxc": "KeePassXC",
-        "com.apple.Passwords": "Mots de passe",
-        "com.apple.keychainaccess": "Trousseau d’accès",
+        "com.apple.Passwords": String(localized: "Mots de passe"),
+        "com.apple.keychainaccess": String(localized: "Trousseau d’accès"),
     ]
     static let textLimit = 100_000
     static let imageLimit = 5_000_000

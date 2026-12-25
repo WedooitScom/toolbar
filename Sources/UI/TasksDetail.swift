@@ -43,7 +43,7 @@ struct TasksDetail: View {
     private var addRow: some View {
         HStack(spacing: 6) {
             Image(systemName: "plus").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.secondary)
-            TaskField(placeholder: "Nouvelle tâche", text: $draft, onFocusRequest: { tab.beginEditing() },
+            TaskField(placeholder: String(localized: "Nouvelle tâche"), text: $draft, onFocusRequest: { tab.beginEditing() },
                       onSubmit: { model.add(draft); draft = "" }, onEscape: { draft = ""; tab.endEditing() })
                 .frame(height: 20)
         }
@@ -97,7 +97,7 @@ struct TasksDetail: View {
             .accessibilityLabel(task.isDone ? "Marquer à faire" : "Terminer")
             VStack(alignment: .leading, spacing: 1) {
                 if renaming == task.id {
-                    TaskField(placeholder: "Titre", text: $renameText, focusOnAppear: true, onFocusRequest: { tab.beginEditing() },
+                    TaskField(placeholder: String(localized: "Titre"), text: $renameText, focusOnAppear: true, onFocusRequest: { tab.beginEditing() },
                               onSubmit: { model.rename(task, to: renameText); renaming = nil; tab.endEditing() },
                               onEscape: { renaming = nil; tab.endEditing() })
                         .frame(height: 18)
@@ -122,7 +122,7 @@ struct TasksDetail: View {
             Button("Supprimer", role: .destructive) { model.delete(task) }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel([task.title, Format.due(task), task.isDone ? "terminée" : nil].compactMap(\.self).joined(separator: ", "))
+        .accessibilityLabel([task.title, Format.due(task), task.isDone ? String(localized: "terminée") : nil].compactMap(\.self).joined(separator: ", "))
     }
 
     private func startRenaming(_ task: TaskItem) {

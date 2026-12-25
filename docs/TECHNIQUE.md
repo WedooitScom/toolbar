@@ -26,7 +26,8 @@ Elle prévient aussi quand une limite Claude approche, et se déploie seule avan
 - **Rappel avant réunion** : 5 minutes avant un événement (délai réglable), la languette s'ouvre sur le Calendrier sans prendre le focus, avec « Rejoindre » s'il y a une visio. Elle se replie après « Rejoindre » ou « Ignorer », sinon 5 minutes après le début.
 - **Alertes de limite** : une notification quand la limite 5 h atteint 80 % (seuil réglable), une seule fois par fenêtre, puis une à sa réinitialisation. 7 jours : même logique, désactivée par défaut. Un clic sur la notification ouvre la languette sur Claude.
 - **Barre de menus** : « 5 h 49 % | 7 j 27 % », précédé de la photo et de « Artiste – Titre » pendant la lecture (désactivable), et menu pour afficher ou masquer la languette, actualiser, ouvrir les réglages ou quitter.
-- **Réglages** : synchronisation, tâches, ouverture de session, transparence et couleur du verre, alertes et notifications, rappels, presse-papiers, ville, musique, adresse de l'enceinte, radios favorites, Last.fm, chemin de `claude`, compte Google.
+- **Langue** : français ou anglais. Réglages > Général > « Langue / Language » : « Système » suit les langues préférées du Mac (la première des deux qui y figure, sinon le français), « Français » ou « English » l’imposent à Toolbar seule. Le choix s’applique au lancement : « Relancer maintenant » quitte l’app, qui se rouvre une fois ses notes enregistrées. Textes, menus, notifications et formats de date suivent la langue ; les dates gardent la région du Mac. Choix propre à chaque Mac (`AppleLanguages` dans les préférences de l’app), jamais synchronisé.
+- **Réglages** : langue, synchronisation, tâches, ouverture de session, transparence et couleur du verre, alertes et notifications, rappels, presse-papiers, ville, musique, adresse de l'enceinte, radios favorites, Last.fm, chemin de `claude`, compte Google.
 
 L'anneau de Claude est la part utilisée de la limite de 5 heures : vert, ambre dès 70 %, rouge dès 90 %. Dans le volet, le pourcentage d'un modèle est sa part des tokens entrée + sortie de la période, pas une limite. « ! » sous une pastille signale une action à faire, décrite dans le volet.
 
@@ -65,7 +66,7 @@ Les tests du presse-papiers utilisent un presse-papiers nommé, propre à chaque
 
 Quatre vérifications sont ignorées par défaut et s'activent par une variable d'environnement placée devant la commande :
 
-- `TEST_RUNNER_PANEL_SNAPSHOT_DIR=<dossier>` : états de la languette en PNG, avec des données fictives. Le verre natif, composé par macOS, n'y figure pas : un flou de repli le remplace ;
+- `TEST_RUNNER_PANEL_SNAPSHOT_DIR=<dossier>` : états de la languette en PNG, avec des données fictives. Le verre natif, composé par macOS, n'y figure pas : un flou de repli le remplace. Avec `TEST_RUNNER_PANEL_SNAPSHOT_LANGUAGE=en` en plus, les captures sont en anglais, avec les textes de l'app compilée en Debug ; à lancer seul (`-only-testing:'ToolbarTests/renderTab(scenario:variant:)'`) ;
 - `TEST_RUNNER_TOKEN_LOG_ROOT=<dossier>` : compteurs et durées de lecture sur un dossier de logs ;
 - `TEST_RUNNER_REAL_RADIO_CHECK=1` : vrais flux des trois radios, à volume 0, pendant quelques secondes ;
 - `TEST_RUNNER_LOCAL_STREAM=<adresse>` : reprise après coupure, sur un flux de test coupé par son serveur.
@@ -111,7 +112,7 @@ Quatre vérifications sont ignorées par défaut et s'activent par une variable 
 
 - `~/Library/Application Support/com.nicolasdeloyer.toolbar/token-cache.json` : compteurs, modèles, horodatages et empreintes d'identifiants. Aucun contenu de conversation ni nom de projet. Le fichier peut être supprimé sans risque.
 - `~/Library/Caches/com.nicolasdeloyer.toolbar/claude-usage` : dossier vide, d'où `claude` est lancé.
-- Préférences de l'app : apparence, ville, adresse de l'enceinte, radios favorites, musique, interrupteurs Last.fm.
+- Préférences de l'app : langue (`AppleLanguages`, absente pour « Système »), apparence, ville, adresse de l'enceinte, radios favorites, musique, interrupteurs Last.fm.
 - `~/Library/Application Support/com.nicolasdeloyer.toolbar/lastfm-queue.json` : écoutes pas encore acceptées par Last.fm. Le fichier n'existe que si la file n'est pas vide.
 - Préférences : réglages des alertes et des rappels, fenêtre de la dernière alerte de limite, clés « identifiant|début » des rappels montrés depuis un jour, apps exclues du presse-papiers.
 - Historique du presse-papiers : en mémoire seulement par défaut. Avec « Conserver après redémarrage » : `~/Library/Application Support/com.nicolasdeloyer.toolbar/clipboard/history.json`, lisible par vous seul (0600, dossier 0700), protégé quand le Mac est verrouillé. Désactiver l'option efface le dossier.
@@ -134,7 +135,7 @@ Désactivée par défaut. Réglages > Synchronisation : phrase secrète tapée d
 
 | Synchronisé | Propre à chaque Mac |
 | --- | --- |
-| Notes, liste de tâches Toolbar | Sortie audio choisie, sortie exclusive, volume du Mac, adresse de l'enceinte |
+| Notes, liste de tâches Toolbar | Langue, sortie audio choisie, sortie exclusive, volume du Mac, adresse de l'enceinte |
 | Radios favorites, badge musique, interrupteurs Last.fm | Ouverture de session |
 | Transparence et couleur du verre, ville météo | Autorisation de notifier |
 | Seuils et interrupteurs des alertes, rappels de réunion | Historique du presse-papiers, conservation et pause |
@@ -168,3 +169,4 @@ Last.fm : chaque écoute n'est envoyée que par un Mac. Le Mac qui joue la radio
 - `Sources/App` : modèle de l'app, menu et `PanelState`, l'ensemble des données affichées.
 - `Sources/Tab` : languette. Contenu de la pile, contour (dessin et zone cliquable), interactions, fenêtres.
 - `Sources/UI` : vues. `Theme.swift` regroupe dimensions, couleurs et typographie.
+- `App/Localizable.xcstrings` : textes de l'interface, clés en français (langue de développement), traductions anglaises ; `App/InfoPlist.xcstrings` : demandes d'autorisation. Le code de `Sources` utilise `Text("…")` et `String(localized: "…")`, résolus dans l'app ; hors de l'app (tests), la clé française s'affiche. Un texte ajouté doit l'être aussi au catalogue : `LocalizationTests` vérifie que chaque clé a sa traduction.

@@ -28,7 +28,7 @@ struct ModelShare: Equatable, Sendable, Identifiable {
         }
         if !rest.isEmpty {
             let counts = rest.reduce(TokenCounts()) { $0 + $1.counts }
-            shares.append(Self(name: "Autres", counts: counts, share: share(counts), tint: .gray))
+            shares.append(Self(name: String(localized: "Autres"), counts: counts, share: share(counts), tint: .gray))
         }
         return shares
     }

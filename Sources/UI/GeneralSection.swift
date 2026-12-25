@@ -3,6 +3,7 @@ import SwiftUI
 
 struct GeneralSection: View {
     @State private var loginItem = LoginItem()
+    @State private var language = AppLanguage.atLaunch
 
     var body: some View {
         Section("Général") {
@@ -15,6 +16,22 @@ struct GeneralSection: View {
                 }
             }
             if let problem = loginItem.problem { Label(problem, systemImage: "exclamationmark.triangle").foregroundStyle(.orange) }
+            // Les noms des langues ne se traduisent pas : chacun reconnaît la sienne.
+            Picker(selection: $language) {
+                Text("Système").tag(AppLanguage.system)
+                Text(verbatim: "Français").tag(AppLanguage.french)
+                Text(verbatim: "English").tag(AppLanguage.english)
+            } label: {
+                Text(verbatim: "Langue / Language")
+            }
+            .onChange(of: language) { _, chosen in AppLanguage.store(chosen, in: .standard) }
+            if language != AppLanguage.atLaunch {
+                HStack {
+                    Text("La langue change au prochain lancement.").foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Relancer maintenant") { AppLanguage.relaunch() }
+                }
+            }
         }
         .onAppear { loginItem.refresh() }
         // La fenêtre est conservée entre deux ouvertures.

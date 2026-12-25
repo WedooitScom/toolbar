@@ -70,10 +70,10 @@ enum NotesError: Error, Equatable, Sendable {
 
     var message: String {
         switch self {
-        case .keyMissing: "La clé des notes est introuvable dans le Trousseau. Le fichier chiffré est conservé, rien n’est écrasé."
-        case .unreadable: "Les notes enregistrées sont illisibles. Le fichier est conservé, rien n’est écrasé."
-        case .keychain(let status): "Trousseau indisponible (\(status)). Les notes restent en mémoire."
-        case .writeFailed: "Enregistrement impossible. Les notes restent en mémoire."
+        case .keyMissing: String(localized: "La clé des notes est introuvable dans le Trousseau. Le fichier chiffré est conservé, rien n’est écrasé.")
+        case .unreadable: String(localized: "Les notes enregistrées sont illisibles. Le fichier est conservé, rien n’est écrasé.")
+        case .keychain(let status): String(localized: "Trousseau indisponible (\(status)). Les notes restent en mémoire.")
+        case .writeFailed: String(localized: "Enregistrement impossible. Les notes restent en mémoire.")
         }
     }
 }

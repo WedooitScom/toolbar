@@ -36,8 +36,8 @@ struct GlassTint: Equatable, Sendable {
     }
 
     static let presets = [
-        Preset(name: "Neutre", hex: ""), Preset(name: "Bleu", hex: "#2F7BFF"), Preset(name: "Violet", hex: "#8A4DFF"),
-        Preset(name: "Vert", hex: "#1FA864"), Preset(name: "Orange", hex: "#F0761A"), Preset(name: "Rose", hex: "#F0468A"),
+        Preset(name: String(localized: "Neutre"), hex: ""), Preset(name: String(localized: "Bleu"), hex: "#2F7BFF"), Preset(name: String(localized: "Violet"), hex: "#8A4DFF"),
+        Preset(name: String(localized: "Vert"), hex: "#1FA864"), Preset(name: String(localized: "Orange"), hex: "#F0761A"), Preset(name: String(localized: "Rose"), hex: "#F0468A"),
     ]
 }
 

@@ -118,7 +118,7 @@ final class RemindersTaskStore: TaskStore {
 
     private func find(_ id: String) throws(TaskError) -> EKReminder {
         guard RemindersAccess.current == .granted else { throw .denied }
-        guard let reminder = store.calendarItem(withIdentifier: id) as? EKReminder else { throw .failed("tâche introuvable") }
+        guard let reminder = store.calendarItem(withIdentifier: id) as? EKReminder else { throw .failed(String(localized: "tâche introuvable")) }
         return reminder
     }
 

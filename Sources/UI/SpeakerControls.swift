@@ -79,7 +79,7 @@ struct SegmentedChips<Item: Hashable>: View {
 
 struct IconButton: View {
     let symbol: String
-    let label: String
+    let label: LocalizedStringKey
     var isSelected = false
     let action: () -> Void
     @Environment(\.isEnabled) private var isEnabled

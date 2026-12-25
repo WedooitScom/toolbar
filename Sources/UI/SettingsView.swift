@@ -27,7 +27,7 @@ struct SettingsView: View {
 
             Section("Limites Claude") {
                 TextField("Chemin de claude", text: $claudePath,
-                          prompt: Text(ClaudeUsageCommand.configured(path: "").executable ?? "Introuvable"))
+                          prompt: Text(ClaudeUsageCommand.configured(path: "").executable ?? String(localized: "Introuvable")))
                     .onSubmit { model.refreshLimits(ifOlderThan: 0) }
             }
 
@@ -49,8 +49,7 @@ struct SettingsView: View {
             } header: {
                 Text("Client OAuth Google")
             } footer: {
-                Text("Application de type « Desktop app ». Les valeurs sont conservées dans le Trousseau. "
-                     + "La marche à suivre est dans docs/GOOGLE_SETUP.md.")
+                Text("Application de type « Desktop app ». Les valeurs sont conservées dans le Trousseau. La marche à suivre est dans docs/GOOGLE_SETUP.md.")
             }
 
             Section("Compte") {
@@ -70,10 +69,10 @@ struct SettingsView: View {
     }
 
     private var status: String {
-        if model.panel.isConnecting { return "Autorisation en attente dans le navigateur…" }
-        if !model.google.isConfigured { return "Non configuré" }
-        if model.google.isExpired { return "Session expirée" }
-        return model.google.isConnected ? "Connecté" : "Non connecté"
+        if model.panel.isConnecting { return String(localized: "Autorisation en attente dans le navigateur…") }
+        if !model.google.isConfigured { return String(localized: "Non configuré") }
+        if model.google.isExpired { return String(localized: "Session expirée") }
+        return model.google.isConnected ? String(localized: "Connecté") : String(localized: "Non connecté")
     }
 
     @ViewBuilder

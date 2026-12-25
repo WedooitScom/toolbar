@@ -17,13 +17,13 @@ struct MenuBarLabel: View {
             let text = [badge, limitsText].compactMap(\.self).joined(separator: "  |  ")
             if !text.isEmpty { Text(text) }
         }
-        .accessibilityLabel([badge, limits.map { "Claude, limite 5 heures : \(percent($0.session)), 7 jours : \(percent($0.week))" }]
+        .accessibilityLabel([badge, limits.map { String(localized: "Claude, limite 5 heures : \(percent($0.session)), 7 jours : \(percent($0.week))") }]
             .compactMap(\.self).joined(separator: ", "))
     }
 
     private var limitsText: String? {
         guard let limits, !limits.isEmpty else { return nil }
-        return "5 h \(percent(limits.session)) | 7 j \(percent(limits.week))"
+        return String(localized: "5 h \(percent(limits.session)) | 7 j \(percent(limits.week))")
     }
 
     /// « Artiste – Titre » raccourci, ou nom de la radio.

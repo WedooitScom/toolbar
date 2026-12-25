@@ -109,7 +109,7 @@ private struct ClipRow: View {
         .foregroundStyle(Theme.secondary)
     }
 
-    private func icon(_ name: String, label: String, action: @escaping () -> Void) -> some View {
+    private func icon(_ name: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: name).font(.system(size: 10, weight: .medium))
                 .foregroundStyle(name == "pin.fill" ? Theme.primary : Theme.secondary)
@@ -127,15 +127,15 @@ private struct ClipRow: View {
 
     static func names(_ urls: [URL]) -> String {
         let names = urls.map(\.lastPathComponent)
-        return names.count > 3 ? "\(names.prefix(2).joined(separator: ", ")) et \(names.count - 2) autres" : names.joined(separator: ", ")
+        return names.count > 3 ? String(localized: "\(names.prefix(2).joined(separator: ", ")) et \(names.count - 2) autres") : names.joined(separator: ", ")
     }
 
     private var accessibilityLabel: String {
         let kind = switch item.content {
         case .text(let text): Self.excerpt(text)
-        case .image: "Image"
+        case .image: String(localized: "Image")
         case .files(let urls): Self.names(urls)
         }
-        return [kind, item.isPinned ? "épinglé" : nil, item.source, isCopied ? "copié" : nil].compactMap(\.self).joined(separator: ", ")
+        return [kind, item.isPinned ? String(localized: "épinglé") : nil, item.source, isCopied ? String(localized: "copié") : nil].compactMap(\.self).joined(separator: ", ")
     }
 }

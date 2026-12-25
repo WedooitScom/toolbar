@@ -6,7 +6,8 @@ enum Format {
         name.split { !$0.isLetter && !$0.isNumber }.prefix(2).compactMap(\.first).map { $0.uppercased() }.joined()
     }
 
-    static let locale = Locale(identifier: "fr_FR")
+    /// Celle de la langue affichée : français hors de l'app (tests).
+    static let locale = AppLanguage.locale
 
     /// 1 234 567 → « 1,23 M ».
     static func compact(_ value: Int) -> String {
@@ -20,17 +21,17 @@ enum Format {
     /// 0,732 → « 73 % ». Une part infime n'est pas arrondie à zéro.
     static func percent(_ share: Double?) -> String {
         guard let share else { return "—" }
-        if share > 0, share < 0.01 { return "< 1\u{202F}%" }
-        return "\(Int((share * 100).rounded()))\u{202F}%"
+        if share > 0, share < 0.01 { return String(localized: "< 1\u{202F}%") }
+        return String(localized: "\(Int((share * 100).rounded()))\u{202F}%")
     }
 
     /// « dans 3 h 47 », « dans 2 j 1 h », « dans 12 min ».
     static func delay(until date: Date, from now: Date) -> String {
         let minutes = max(Int((date.timeIntervalSince(now) / 60).rounded(.up)), 1)
         let (days, hours) = (minutes / 1440, minutes % 1440 / 60)
-        if days > 0 { return hours > 0 ? "dans \(days) j \(hours) h" : "dans \(days) j" }
-        if hours > 0 { return "dans \(hours) h \(String(format: "%02d", minutes % 60))" }
-        return "dans \(minutes) min"
+        if days > 0 { return hours > 0 ? String(localized: "dans \(days) j \(hours) h") : String(localized: "dans \(days) j") }
+        if hours > 0 { return String(localized: "dans \(hours) h \(String(format: "%02d", minutes % 60))") }
+        return String(localized: "dans \(minutes) min")
     }
 
     static func time(_ date: Date, calendar: Calendar = .current) -> String {
@@ -42,11 +43,11 @@ enum Format {
         let today = calendar.startOfDay(for: now)
         let days = calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: event.start)).day
         let day = switch days {
-        case 0: "Aujourd’hui"
-        case 1: "Demain"
+        case 0: String(localized: "Aujourd’hui")
+        case 1: String(localized: "Demain")
         default: event.start.formatted(style(calendar).weekday(.abbreviated).day().month(.abbreviated))
         }
-        return event.isAllDay ? "\(day), toute la journée" : "\(day) à \(time(event.start, calendar: calendar))"
+        return event.isAllDay ? String(localized: "\(day), toute la journée") : String(localized: "\(day) à \(time(event.start, calendar: calendar))")
     }
 
     /// Sous la jauge : l'heure pour aujourd'hui, sinon le jour (une heure seule laisserait croire à aujourd'hui).
@@ -54,7 +55,7 @@ enum Format {
         if !calendar.isDate(event.start, inSameDayAs: now) {
             return event.start.formatted(style(calendar).weekday(.abbreviated).day())
         }
-        return event.isAllDay ? "Jour" : time(event.start, calendar: calendar)
+        return event.isAllDay ? String(localized: "Jour") : time(event.start, calendar: calendar)
     }
 
     /// Échéance d'une tâche : « Aujourd’hui 14:30 », « Hier », « Demain », « lun. 21 déc. ».
@@ -62,9 +63,9 @@ enum Format {
         guard let due = task.due else { return nil }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: due)).day
         let day = switch days {
-        case 0: "Aujourd’hui"
-        case 1: "Demain"
-        case -1: "Hier"
+        case 0: String(localized: "Aujourd’hui")
+        case 1: String(localized: "Demain")
+        case -1: String(localized: "Hier")
         default: due.formatted(style(calendar).weekday(.abbreviated).day().month(.abbreviated))
         }
         return task.dueHasTime ? "\(day) \(time(due, calendar: calendar))" : day
@@ -74,7 +75,7 @@ enum Format {
     static func received(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: now)).day
         if days == 0 { return time(date, calendar: calendar) }
-        if days == 1 { return "hier" }
+        if days == 1 { return String(localized: "hier") }
         let style = style(calendar).day().month(.abbreviated)
         return date.formatted(calendar.isDate(date, equalTo: now, toGranularity: .year) ? style : style.year())
     }
@@ -88,7 +89,7 @@ enum Format {
     static func hour(_ date: Date, _ timeZone: TimeZone) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
-        return "\(calendar.component(.hour, from: date)) h"
+        return String(localized: "\(calendar.component(.hour, from: date)) h")
     }
 
     static func weekday(_ date: Date, _ timeZone: TimeZone) -> String {

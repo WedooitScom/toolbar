@@ -132,7 +132,7 @@ final class MacPlayer: StreamPlayer {
         unload()
         guard attempt < Self.retryDelays.count else {
             self.stream = nil
-            state = .failed("Flux injoignable. Vérifiez la connexion ou choisissez une autre radio.")
+            state = .failed(String(localized: "Flux injoignable. Vérifiez la connexion ou choisissez une autre radio."))
             return
         }
         state = .connecting

@@ -17,7 +17,7 @@ struct NoteEditor: NSViewRepresentable {
         text.delegate = context.coordinator
         text.string = model.active.text
         context.coordinator.noteID = model.active.id
-        text.setAccessibilityLabel("Note \(model.activeIndex + 1)")
+        text.setAccessibilityLabel(String(localized: "Note \(model.activeIndex + 1)"))
         configure(text)
         return scroll
     }
@@ -31,7 +31,7 @@ struct NoteEditor: NSViewRepresentable {
             context.coordinator.noteID = model.active.id
             text.string = model.active.text
             text.undoManager?.removeAllActions(withTarget: text.textStorage as Any)
-            text.setAccessibilityLabel("Note \(model.activeIndex + 1)")
+            text.setAccessibilityLabel(String(localized: "Note \(model.activeIndex + 1)"))
         } else if text.string != model.active.text {
             text.string = model.active.text
         }

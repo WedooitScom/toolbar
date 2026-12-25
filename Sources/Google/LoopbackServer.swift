@@ -82,9 +82,9 @@ final class LoopbackServer: Sendable {
             : .ignored
 
         let (status, text) = switch result {
-        case .code: ("200 OK", "Autorisation reçue. Vous pouvez fermer cet onglet et revenir à Toolbar.")
-        case .failure: ("200 OK", "Connexion refusée ou interrompue. Revenez à Toolbar pour réessayer.")
-        case .ignored: ("404 Not Found", "Page inconnue.")
+        case .code: ("200 OK", String(localized: "Autorisation reçue. Vous pouvez fermer cet onglet et revenir à Toolbar."))
+        case .failure: ("200 OK", String(localized: "Connexion refusée ou interrompue. Revenez à Toolbar pour réessayer."))
+        case .ignored: ("404 Not Found", String(localized: "Page inconnue."))
         }
         let body = "<!doctype html><meta charset=utf-8><title>Toolbar</title><p style=\"font:16px system-ui;margin:3em\">\(text)"
         let response = """

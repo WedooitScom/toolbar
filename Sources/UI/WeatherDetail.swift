@@ -50,7 +50,7 @@ struct WeatherDetail: View {
             // Attribution exigée par la licence d'Open-Meteo.
             HStack(spacing: 4) {
                 Link("Données Open-Meteo.com", destination: URL(string: "https://open-meteo.com/")!)
-                Text("·")
+                Text(verbatim: "·")
                 Link("CC BY 4.0", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
             }
             .font(Theme.drawerDetail).foregroundStyle(Theme.secondary).buttonStyle(.plain)

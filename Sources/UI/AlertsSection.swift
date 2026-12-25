@@ -18,15 +18,14 @@ struct AlertsSection: View {
         } header: {
             Text("Alertes de limite Claude")
         } footer: {
-            Text("Une notification quand le seuil est atteint, une seule fois par fenêtre, puis une à la réinitialisation. "
-                 + "Un clic ouvre la languette sur Claude.")
+            Text("Une notification quand le seuil est atteint, une seule fois par fenêtre, puis une à la réinitialisation. Un clic ouvre la languette sur Claude.")
         }
         .task { await access.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in Task { await access.refresh() } }
     }
 
     /// Affiché activé seulement si macOS autorise aussi les notifications.
-    private func toggle(_ title: String, isOn: Binding<Bool>, kind: LimitAlerts.Kind) -> some View {
+    private func toggle(_ title: LocalizedStringKey, isOn: Binding<Bool>, kind: LimitAlerts.Kind) -> some View {
         Toggle(isOn: Binding { isOn.wrappedValue && access.isAuthorized } set: { enabled in
             isOn.wrappedValue = enabled
             if enabled {
@@ -89,8 +88,7 @@ struct ReminderSection: View {
         } header: {
             Text("Rappel avant réunion")
         } footer: {
-            Text("Événements horaires de l’agenda principal, sauf journées entières, annulés et déclinés. "
-                 + "Languette masquée : une notification à la place, si elles sont autorisées.")
+            Text("Événements horaires de l’agenda principal, sauf journées entières, annulés et déclinés. Languette masquée : une notification à la place, si elles sont autorisées.")
         }
         .onChange(of: enabled) { model.reminders.reschedule() }
         .onChange(of: lead) { model.reminders.reschedule() }
@@ -124,9 +122,7 @@ struct ClipboardSection: View {
         } header: {
             Text("Presse-papiers")
         } footer: {
-            Text("Désactivé, l’historique reste en mémoire et disparaît à la fermeture ; le désactiver efface la copie enregistrée. "
-                 + "Jamais enregistrés : contenus marqués confidentiels ou éphémères, et copies faites dans "
-                 + Set(ClipboardFilter.passwordManagers.values).sorted().joined(separator: ", ") + ".")
+            Text("Désactivé, l’historique reste en mémoire et disparaît à la fermeture ; le désactiver efface la copie enregistrée. Jamais enregistrés : contenus marqués confidentiels ou éphémères, et copies faites dans \(Set(ClipboardFilter.passwordManagers.values).sorted().joined(separator: ", ")).")
         }
     }
 

@@ -13,15 +13,14 @@ enum KefError: Error, Equatable {
 
     var message: String {
         switch self {
-        case .invalidHost: "Adresse de l’enceinte invalide."
-        case .unreachable: "Enceinte injoignable. Vérifiez qu’elle est branchée et sur le même réseau."
-        case .localNetworkDenied: "Accès au réseau local refusé. Autorisez Toolbar dans Réglages Système > "
-            + "Confidentialité et sécurité > Réseau local."
-        case .server(let status): "L’enceinte a refusé la demande (erreur \(status))."
-        case .unreadable: "Réponse de l’enceinte illisible."
-        case .radiosUnavailable: "Service de radios indisponible sur l’enceinte."
-        case .noStream: "Flux introuvable pour cette radio."
-        case .volumeAboveLimit: "Volume limité à \(KefClient.maximumVolume)."
+        case .invalidHost: String(localized: "Adresse de l’enceinte invalide.")
+        case .unreachable: String(localized: "Enceinte injoignable. Vérifiez qu’elle est branchée et sur le même réseau.")
+        case .localNetworkDenied: String(localized: "Accès au réseau local refusé. Autorisez Toolbar dans Réglages Système > Confidentialité et sécurité > Réseau local.")
+        case .server(let status): String(localized: "L’enceinte a refusé la demande (erreur \(status)).")
+        case .unreadable: String(localized: "Réponse de l’enceinte illisible.")
+        case .radiosUnavailable: String(localized: "Service de radios indisponible sur l’enceinte.")
+        case .noStream: String(localized: "Flux introuvable pour cette radio.")
+        case .volumeAboveLimit: String(localized: "Volume limité à \(KefClient.maximumVolume).")
         }
     }
 }
@@ -34,7 +33,7 @@ enum KefSource: String, CaseIterable, Sendable {
         case .wifi: "Wi-Fi"
         case .tv: "TV"
         case .bluetooth: "Bluetooth"
-        case .optical: "Optique"
+        case .optical: String(localized: "Optique")
         }
     }
 }

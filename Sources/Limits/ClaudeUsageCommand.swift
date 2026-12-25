@@ -9,11 +9,11 @@ enum LimitsError: Error, Equatable {
 
     var message: String {
         switch self {
-        case .notFound: "Claude Code introuvable. Indiquez son chemin dans les réglages."
-        case .launch(let detail): "Claude Code n’a pas pu être lancé : \(detail)"
-        case .timedOut: "Claude Code n’a pas répondu à temps."
-        case .exit(let status): "Claude Code a échoué (code \(status)). Vérifiez que vous y êtes connecté."
-        case .unreadable: "Format de réponse inconnu."
+        case .notFound: String(localized: "Claude Code introuvable. Indiquez son chemin dans les réglages.")
+        case .launch(let detail): String(localized: "Claude Code n’a pas pu être lancé : \(detail)")
+        case .timedOut: String(localized: "Claude Code n’a pas répondu à temps.")
+        case .exit(let status): String(localized: "Claude Code a échoué (code \(status)). Vérifiez que vous y êtes connecté.")
+        case .unreadable: String(localized: "Format de réponse inconnu.")
         }
     }
 }

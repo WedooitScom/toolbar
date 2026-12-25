@@ -29,8 +29,8 @@ struct SyncSection: View {
                 if sync.isEnabled, sync.needsPassphrase { Text(sync.statusText).foregroundStyle(.orange) }
                 SecureField(isChanging ? "Nouvelle phrase secrète" : "Phrase secrète", text: $passphrase)
                 SecureField("Confirmation", text: $confirmation)
-                Label("Au moins \(SyncCrypto.minimumPassphrase) caractères. Phrase perdue = notes et réglages synchronisés illisibles : "
-                      + "aucune récupération possible. Elle n’est jamais enregistrée.", systemImage: "exclamationmark.triangle")
+                Label("Au moins \(SyncCrypto.minimumPassphrase) caractères. Phrase perdue = notes et réglages synchronisés illisibles : aucune récupération possible. Elle n’est jamais enregistrée.",
+                      systemImage: "exclamationmark.triangle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack {
@@ -45,9 +45,7 @@ struct SyncSection: View {
         } header: {
             Text("Synchronisation")
         } footer: {
-            Text("Notes, radios favorites, apparence, météo, alertes, rappels, exclusions du presse-papiers et connexions "
-                 + "Google et Last.fm, chiffrés dans iCloud Drive/Toolbar. Restent sur ce Mac : sortie audio, ouverture de session, "
-                 + "notifications, historique du presse-papiers, file d’envoi Last.fm.")
+            Text("Notes, radios favorites, apparence, météo, alertes, rappels, exclusions du presse-papiers et connexions Google et Last.fm, chiffrés dans iCloud Drive/Toolbar. Restent sur ce Mac : langue, sortie audio, ouverture de session, notifications, historique du presse-papiers, file d’envoi Last.fm.")
         }
         .confirmationDialog("Arrêter la synchronisation sur ce Mac ?", isPresented: $confirmsStop) {
             Button("Arrêter", role: .destructive) { sync.stop() }

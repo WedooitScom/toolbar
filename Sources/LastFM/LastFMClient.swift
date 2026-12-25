@@ -36,15 +36,15 @@ enum LastFMError: Error, Equatable {
 
     var message: String {
         switch self {
-        case .network: "Last.fm injoignable. Nouvel essai automatique."
-        case .temporary: "Last.fm est momentanément indisponible. Nouvel essai automatique."
-        case .notAuthorizedYet: "Autorisation en attente dans le navigateur."
-        case .tokenExpired: "Délai d’autorisation dépassé. Réessayez."
-        case .invalidSession: "Session Last.fm expirée. Reconnectez-vous."
-        case .invalidKey: "Clé API ou secret refusé par Last.fm."
-        case .rejected(let code): "Demande refusée par Last.fm (erreur \(code))."
-        case .unreadable: "Réponse de Last.fm illisible."
-        case .keychain(let status): "Trousseau inaccessible (\(status))."
+        case .network: String(localized: "Last.fm injoignable. Nouvel essai automatique.")
+        case .temporary: String(localized: "Last.fm est momentanément indisponible. Nouvel essai automatique.")
+        case .notAuthorizedYet: String(localized: "Autorisation en attente dans le navigateur.")
+        case .tokenExpired: String(localized: "Délai d’autorisation dépassé. Réessayez.")
+        case .invalidSession: String(localized: "Session Last.fm expirée. Reconnectez-vous.")
+        case .invalidKey: String(localized: "Clé API ou secret refusé par Last.fm.")
+        case .rejected(let code): String(localized: "Demande refusée par Last.fm (erreur \(code)).")
+        case .unreadable: String(localized: "Réponse de Last.fm illisible.")
+        case .keychain(let status): String(localized: "Trousseau inaccessible (\(status)).")
         }
     }
 }

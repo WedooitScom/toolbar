@@ -42,27 +42,27 @@ struct WeatherCondition: Equatable, Sendable {
 
     var label: String {
         switch code {
-        case 0: "Ciel dégagé"
-        case 1: "Plutôt dégagé"
-        case 2: "Partiellement nuageux"
-        case 3: "Couvert"
-        case 45, 48: "Brouillard"
-        case 51, 53, 55: "Bruine"
-        case 56, 57: "Bruine verglaçante"
-        case 61: "Pluie faible"
-        case 63: "Pluie"
-        case 65: "Forte pluie"
-        case 66, 67: "Pluie verglaçante"
-        case 71: "Neige faible"
-        case 73: "Neige"
-        case 75: "Forte neige"
-        case 77: "Neige en grains"
-        case 80, 81: "Averses"
-        case 82: "Fortes averses"
-        case 85, 86: "Averses de neige"
-        case 95: "Orage"
-        case 96, 99: "Orage et grêle"
-        default: "Conditions inconnues"
+        case 0: String(localized: "Ciel dégagé")
+        case 1: String(localized: "Plutôt dégagé")
+        case 2: String(localized: "Partiellement nuageux")
+        case 3: String(localized: "Couvert")
+        case 45, 48: String(localized: "Brouillard")
+        case 51, 53, 55: String(localized: "Bruine")
+        case 56, 57: String(localized: "Bruine verglaçante")
+        case 61: String(localized: "Pluie faible")
+        case 63: String(localized: "Pluie")
+        case 65: String(localized: "Forte pluie")
+        case 66, 67: String(localized: "Pluie verglaçante")
+        case 71: String(localized: "Neige faible")
+        case 73: String(localized: "Neige")
+        case 75: String(localized: "Forte neige")
+        case 77: String(localized: "Neige en grains")
+        case 80, 81: String(localized: "Averses")
+        case 82: String(localized: "Fortes averses")
+        case 85, 86: String(localized: "Averses de neige")
+        case 95: String(localized: "Orage")
+        case 96, 99: String(localized: "Orage et grêle")
+        default: String(localized: "Conditions inconnues")
         }
     }
 

@@ -80,29 +80,29 @@ enum UsagePeriod: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .today: "Aujourd’hui"
-        case .week: "7 jours"
-        case .month: "30 jours"
-        case .all: "Tout"
+        case .today: String(localized: "Aujourd’hui")
+        case .week: String(localized: "7 jours")
+        case .month: String(localized: "30 jours")
+        case .all: String(localized: "Tout")
         }
     }
 
     var shortTitle: String {
         switch self {
-        case .today: "Jour"
-        case .week: "7 j"
-        case .month: "30 j"
-        case .all: "Tout"
+        case .today: String(localized: "Jour")
+        case .week: String(localized: "7 j")
+        case .month: String(localized: "30 j")
+        case .all: String(localized: "Tout")
         }
     }
 
     /// Complète « 73 % des tokens … ».
     var scope: String {
         switch self {
-        case .today: "du jour"
-        case .week: "sur 7 jours"
-        case .month: "sur 30 jours"
-        case .all: "des logs locaux"
+        case .today: String(localized: "du jour")
+        case .week: String(localized: "sur 7 jours")
+        case .month: String(localized: "sur 30 jours")
+        case .all: String(localized: "des logs locaux")
         }
     }
 
