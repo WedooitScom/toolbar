@@ -176,6 +176,39 @@
         }
       }
     },
+    "%lld heures": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hours"
+          }
+        }
+      }
+    },
+    "%lld jours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld days"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
     "%lld min avant": {
       "extractionState": "manual",
       "localizations": {
@@ -227,6 +260,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "(untitled)"
+          }
+        }
+      }
+    },
+    "1 heure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 hour"
+          }
+        }
+      }
+    },
+    "1 jour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 day"
           }
         }
       }
@@ -517,6 +572,17 @@
         }
       }
     },
+    "Alertes de limite ChatGPT (Codex)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ChatGPT (Codex) limit alerts"
+          }
+        }
+      }
+    },
     "Alertes de limite Claude": {
       "extractionState": "manual",
       "localizations": {
@@ -649,6 +715,28 @@
         }
       }
     },
+    "Aucun journal de Codex CLI sur ce Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Codex CLI logs on this Mac."
+          }
+        }
+      }
+    },
+    "Aucun journal de Codex CLI sur ce Mac. Ces chiffres viennent de Codex, utilisé avec votre compte ChatGPT : ils apparaîtront après son premier usage.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Codex CLI logs on this Mac. These figures come from Codex, used with your ChatGPT account: they will appear after you first use it."
+          }
+        }
+      }
+    },
     "Aucun log Claude Code trouvé sur ce Mac.": {
       "extractionState": "manual",
       "localizations": {
@@ -678,6 +766,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "No recent copies."
+          }
+        }
+      }
+    },
+    "Aucune limite relevée par Codex.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No limits reported by Codex."
           }
         }
       }
@@ -902,6 +1001,17 @@
         }
       }
     },
+    "Cache : %@ lu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache: %@ read"
+          }
+        }
+      }
+    },
     "Cache : %@ écrit · %@ lu": {
       "extractionState": "manual",
       "localizations": {
@@ -975,6 +1085,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loading…"
+          }
+        }
+      }
+    },
+    "ChatGPT par Codex, %@ de la limite %@ utilisés": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ChatGPT via Codex, %@ of the %@ limit used"
+          }
+        }
+      }
+    },
+    "ChatGPT par Codex, limite non disponible": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ChatGPT via Codex, limit not available"
           }
         }
       }
@@ -1870,6 +2002,17 @@
         }
       }
     },
+    "Forfait ChatGPT %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ChatGPT %@ plan"
+          }
+        }
+      }
+    },
     "Format de réponse inconnu.": {
       "extractionState": "manual",
       "localizations": {
@@ -2266,6 +2409,17 @@
         }
       }
     },
+    "Lecture des journaux de Codex…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading Codex logs…"
+          }
+        }
+      }
+    },
     "Lecture des limites…": {
       "extractionState": "manual",
       "localizations": {
@@ -2332,6 +2486,28 @@
         }
       }
     },
+    "Limite %@ de Codex : %lld %% utilisés": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex %@ limit: %lld%% used"
+          }
+        }
+      }
+    },
+    "Limite %@ de Codex réinitialisée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex %@ limit reset"
+          }
+        }
+      }
+    },
     "Limites Claude": {
       "extractionState": "manual",
       "localizations": {
@@ -2339,6 +2515,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude limits"
+          }
+        }
+      }
+    },
+    "Limites de Codex": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex limits"
           }
         }
       }
@@ -2453,6 +2640,17 @@
         }
       }
     },
+    "Modèle inconnu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown model"
+          }
+        }
+      }
+    },
     "Monter %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2537,6 +2735,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weather, not available"
+          }
+        }
+      }
+    },
+    "Même seuil que Claude. Codex CLI ne reçoit ses limites qu’en cours d’usage : l’alerte part au premier relevé au-dessus du seuil. Un clic ouvre la languette sur ChatGPT.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same threshold as Claude. Codex CLI only receives its limits while in use: the alert fires on the first reading above the threshold. Clicking it opens the tab on ChatGPT."
           }
         }
       }
@@ -3058,6 +3267,17 @@
         }
       }
     },
+    "Pourcentage inconnu jusqu’au prochain usage de Codex": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percentage unknown until Codex is next used"
+          }
+        }
+      }
+    },
     "Presse-papiers": {
       "extractionState": "manual",
       "localizations": {
@@ -3546,6 +3766,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Resets at %@."
+          }
+        }
+      }
+    },
+    "Réinitialisée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
           }
         }
       }
@@ -4177,6 +4408,28 @@
         }
       }
     },
+    "Via Codex CLI": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Via Codex CLI"
+          }
+        }
+      }
+    },
+    "Via Codex CLI, mis à jour %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Via Codex CLI, updated %@"
+          }
+        }
+      }
+    },
     "Vider": {
       "extractionState": "manual",
       "localizations": {
@@ -4239,6 +4492,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "You can use Claude again."
+          }
+        }
+      }
+    },
+    "Vous pouvez de nouveau utiliser Codex.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can use Codex again."
           }
         }
       }
@@ -4320,6 +4584,17 @@
         }
       }
     },
+    "gratuit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free"
+          }
+        }
+      }
+    },
     "hier": {
       "extractionState": "manual",
       "localizations": {
@@ -4349,6 +4624,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud Drive is not turned on on this Mac."
+          }
+        }
+      }
+    },
+    "il y a %lld h": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h ago"
+          }
+        }
+      }
+    },
+    "il y a %lld j": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld d ago"
+          }
+        }
+      }
+    },
+    "il y a %lld min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min ago"
           }
         }
       }
@@ -4580,6 +4888,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "needs enabling"
+          }
+        }
+      }
+    },
+    "à l’instant": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "just now"
           }
         }
       }

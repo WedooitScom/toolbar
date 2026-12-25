@@ -151,7 +151,7 @@ struct TabModelTests {
     @Test func hoverOpensThenLeavingCollapses() async throws {
         #expect(!model.pointerMoved(to: center(0), in: size))
         model.expand()
-        #expect(model.pointerMoved(to: center(2), in: size))
+        #expect(model.pointerMoved(to: center(3), in: size))
         try await wait { model.openItem == .mail }
         #expect(!model.pointerMoved(to: outside, in: size))
         #expect(model.isExpanded)

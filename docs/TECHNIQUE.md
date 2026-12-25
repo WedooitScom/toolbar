@@ -3,6 +3,7 @@
 App macOS pour un usage personnel : une languette de verre au bord droit de l'écran principal et les limites Claude dans la barre de menus. Elle affiche :
 
 - Claude : limites d'abonnement (5 heures, 7 jours) et part des tokens Claude Code par modèle ;
+- ChatGPT : limites d'utilisation de Codex pour le forfait ChatGPT et part des tokens Codex par modèle, lues dans les journaux de Codex CLI ;
 - Météo : conditions, prochaines heures et trois jours pour la ville choisie ;
 - Gmail : nombre de messages non lus, puis les 5 derniers non lus (objet, expéditeur, heure) ; chaque ligne ouvre la conversation ;
 - Calendrier : événement en cours et 5 prochains de l'agenda principal, avec leur lien et « Rejoindre » pour une visio ;
@@ -13,7 +14,7 @@ App macOS pour un usage personnel : une languette de verre au bord droit de l'é
 
 Notes, tâches Toolbar et réglages peuvent être synchronisés entre vos Macs par iCloud Drive, chiffrés par une phrase secrète.
 
-Elle prévient aussi quand une limite Claude approche, et se déploie seule avant une réunion.
+Elle prévient aussi quand une limite Claude ou Codex approche, et se déploie seule avant une réunion.
 
 ## Utiliser
 
@@ -24,12 +25,12 @@ Elle prévient aussi quand une limite Claude approche, et se déploie seule avan
 - **Notes** : une pastille de couleur par note (cerclée : la note active, vide : note vide), « + » pour en créer. Cliquer dans le texte donne le clavier à la languette, qui reste ouverte tant que vous tapez ; Échap ou le repli le rend à l'app d'avant. Dans le texte : ⌘N nouvelle note, ⌘1 à ⌘9 pour changer de note, ⌘Z / ⇧⌘Z, ⌘V colle en texte brut. Clic droit ou appui long sur une pastille : vider ou supprimer (confirmation si la note n'est pas vide). En bas : « Copier tout », nombre de caractères, « Exporter en texte », supprimer. Enregistrement 0,5 s après la frappe et au repli. Aucune correction ni substitution automatique.
 - **Tâches** : le champ du haut ajoute une tâche avec Entrée (la languette prend le clavier le temps de la saisie). Cocher la termine : elle reste un instant, puis passe dans « Terminées » (les 20 dernières, repliables). Échéance en rouge si elle est dépassée. Double-clic pour renommer, clic droit pour supprimer, glisser pour réordonner (liste Toolbar seulement : Rappels n'a pas d'ordre manuel accessible). L'accès à Rappels n'est demandé qu'au clic sur « Activer », dans le volet ou les réglages ; refusé, la liste Toolbar prend le relais.
 - **Rappel avant réunion** : 5 minutes avant un événement (délai réglable), la languette s'ouvre sur le Calendrier sans prendre le focus, avec « Rejoindre » s'il y a une visio. Elle se replie après « Rejoindre » ou « Ignorer », sinon 5 minutes après le début.
-- **Alertes de limite** : une notification quand la limite 5 h atteint 80 % (seuil réglable), une seule fois par fenêtre, puis une à sa réinitialisation. 7 jours : même logique, désactivée par défaut. Un clic sur la notification ouvre la languette sur Claude.
+- **Alertes de limite** : une notification quand la limite 5 h atteint 80 % (seuil réglable), une seule fois par fenêtre, puis une à sa réinitialisation. 7 jours : même logique, désactivée par défaut. Un clic sur la notification ouvre la languette sur Claude. Codex a ses deux interrupteurs (fenêtre de moins d'un jour, activée par défaut ; fenêtre plus longue, désactivée), avec le même seuil ; un clic ouvre ChatGPT. Ses limites n'étant connues qu'à l'usage de Codex, l'alerte part au premier relevé au-dessus du seuil.
 - **Barre de menus** : « 5 h 49 % | 7 j 27 % », précédé de la photo et de « Artiste – Titre » pendant la lecture (désactivable), et menu pour afficher ou masquer la languette, actualiser, ouvrir les réglages ou quitter.
 - **Langue** : français ou anglais. Réglages > Général > « Langue / Language » : « Système » suit les langues préférées du Mac (la première des deux qui y figure, sinon le français), « Français » ou « English » l’imposent à Toolbar seule. Le choix s’applique au lancement : « Relancer maintenant » quitte l’app, qui se rouvre une fois ses notes enregistrées. Textes, menus, notifications et formats de date suivent la langue ; les dates gardent la région du Mac. Choix propre à chaque Mac (`AppleLanguages` dans les préférences de l’app), jamais synchronisé.
 - **Réglages** : langue, synchronisation, tâches, ouverture de session, transparence et couleur du verre, alertes et notifications, rappels, presse-papiers, ville, musique, adresse de l'enceinte, radios favorites, Last.fm, chemin de `claude`, compte Google.
 
-L'anneau de Claude est la part utilisée de la limite de 5 heures : vert, ambre dès 70 %, rouge dès 90 %. Dans le volet, le pourcentage d'un modèle est sa part des tokens entrée + sortie de la période, pas une limite. « ! » sous une pastille signale une action à faire, décrite dans le volet.
+L'anneau de Claude est la part utilisée de la limite de 5 heures : vert, ambre dès 70 %, rouge dès 90 %. Celui de ChatGPT, la fenêtre Codex la plus courte (5 heures, ou 7 jours si le forfait n'a que celle-là) ; « — » si elle s'est réinitialisée depuis le dernier usage de Codex. Dans le volet, le pourcentage d'un modèle est sa part des tokens entrée + sortie de la période, pas une limite. « ! » sous une pastille signale une action à faire, décrite dans le volet.
 
 ## Compiler et lancer
 
@@ -78,6 +79,15 @@ Quatre vérifications sont ignorées par défaut et s'activent par une variable 
 - Une réponse écrite sur plusieurs lignes compte une seule fois, avec le maximum de chaque compteur.
 - Les jours suivent le fuseau horaire du Mac. « 7 jours » et « 30 jours » incluent aujourd'hui.
 
+## ChatGPT (Codex CLI)
+
+- Source : les journaux de Codex CLI, `~/.codex/sessions/AAAA/MM/JJ/rollout-*.jsonl` (et `~/.codex/archived_sessions` s'il existe), en lecture seule. Rien n'est écrit dans `~/.codex`. Codex utilisé avec un compte ChatGPT y inscrit les limites que le service lui renvoie.
+- Seules deux sortes de lignes sont décodées : `turn_context` (le modèle) et l'événement `token_count` (compteurs cumulés, limites, forfait, horodatage). Une ligne est d'abord filtrée par octets sur `"type":"token_count"` ou `"type":"turn_context"`, et ignorée au-delà de 64 Ko : les messages ne sont jamais décodés ni gardés.
+- Limites : celles du `token_count` le plus récent, toutes sessions confondues (`limit_id` « codex » ou absent). Chaque fenêtre (`primary`, `secondary`, chacune facultative) est nommée d'après `window_minutes` (300 : « 5 heures », 10080 : « 7 jours »). Après `resets_at`, la fenêtre s'affiche « Réinitialisée », sans pourcentage, jusqu'au prochain usage de Codex. « Via Codex CLI, mis à jour il y a … » donne l'âge du dernier événement lu.
+- Tokens : `total_token_usage` est cumulatif par session ; chaque événement compte sa différence avec le précédent, attribuée au modèle du dernier `turn_context` et datée de l'événement. Un doublon ne compte donc pas. Entrée = `input_tokens` − `cached_input_tokens` ; le cache lu est affiché à part ; la sortie comprend le raisonnement. Mêmes périodes que Claude.
+- Relecture toutes les 60 secondes : seuls les fichiers dont la taille ou la date a changé sont relus, à partir de la dernière ligne lue. Le cache est en mémoire : au lancement, tous les journaux sont relus une fois.
+- Sans dossier `~/.codex/sessions` : le volet le dit, sans chiffres.
+
 ## Sources des autres données
 
 - **Limites Claude** : l'app lance `claude -p "/usage"`, qui ne consomme aucun token, toutes les 5 minutes (2 minutes au-dessus de 70 %) et à l'ouverture de la languette. Elle ne lit jamais les identifiants de Claude Code. Un format inconnu donne « Donnée non disponible », et un pourcentage disparaît dès que sa limite est réinitialisée.
@@ -95,6 +105,7 @@ Quatre vérifications sont ignorées par défaut et s'activent par une variable 
 ## Limites
 
 - Les tokens par modèle ne comptent que Claude Code sur ce Mac. Les limites couvrent tout l'abonnement.
+- ChatGPT : seul l'usage de Codex CLI sur ce Mac est compté, pas celui de chatgpt.com ni des apps. Les limites sont celles de Codex, pas celles des conversations ChatGPT, et ne changent qu'à l'usage de Codex. Le format des journaux n'est pas documenté et peut changer ; une session reprise dans un nouveau fichier qui recopierait ses compteurs serait comptée deux fois.
 - « Tout » se limite aux logs encore présents : Claude Code supprime les plus anciens.
 - Les tokens, Gmail et Calendrier se mettent à jour environ toutes les 60 secondes.
 - Le verre natif exige macOS 26 ; de macOS 15 à 25, un flou classique le remplace. « Réduire la transparence » donne un fond presque opaque.
@@ -138,7 +149,7 @@ Désactivée par défaut. Réglages > Synchronisation : phrase secrète tapée d
 | Notes, liste de tâches Toolbar | Langue, sortie audio choisie, sortie exclusive, volume du Mac, adresse de l'enceinte |
 | Radios favorites, badge musique, interrupteurs Last.fm | Ouverture de session |
 | Transparence et couleur du verre, ville météo | Autorisation de notifier |
-| Seuils et interrupteurs des alertes, rappels de réunion | Historique du presse-papiers, conservation et pause |
+| Seuils et interrupteurs des alertes (Claude et Codex), rappels de réunion | Historique du presse-papiers, conservation et pause |
 | Apps exclues du presse-papiers | File d'envoi Last.fm |
 | Connexion Google (ID client, secret, jeton) | Accès à Rappels, liste Rappels et source des tâches |
 | Connexion Last.fm (clé, secret, session) | Chemin de `claude`, affichage de la languette |
@@ -157,7 +168,7 @@ Last.fm : chaque écoute n'est envoyée que par un Mac. Le Mac qui joue la radio
 
 ## Organisation
 
-- `Sources/Tokens`, `Sources/Limits`, `Sources/Weather`, `Sources/Google` : données, sans interface.
+- `Sources/Tokens`, `Sources/Limits`, `Sources/Codex`, `Sources/Weather`, `Sources/Google` : données, sans interface.
 - `Sources/Audio` : radios et favoris ; `MacPlayer` ; `KefClient` et `SpeakerModel`, propres à l'enceinte.
 - `Sources/Alerts` : notifications, alertes de limite et minuterie des rappels.
 - `Sources/Clipboard` : historique, filtres et surveillance du presse-papiers.

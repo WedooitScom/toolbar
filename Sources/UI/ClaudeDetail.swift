@@ -102,7 +102,7 @@ private struct LimitRow: View {
     }
 }
 
-private struct ModelRow: View {
+struct ModelRow: View {
     let share: ModelShare
 
     var body: some View {
@@ -121,7 +121,7 @@ private struct ModelRow: View {
     }
 }
 
-private struct PeriodPicker: View {
+struct PeriodPicker: View {
     @Binding var period: UsagePeriod
 
     var body: some View {

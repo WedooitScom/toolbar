@@ -46,9 +46,9 @@ struct GaugeView: View {
     /// Seule une limite est une proportion : ni les messages ni les événements n'ont d'anneau.
     @ViewBuilder
     private var ring: some View {
-        if item == .claude {
+        if item == .claude || item == .codex {
             Circle().stroke(Theme.track, lineWidth: Theme.ringWidth).padding(Theme.ringWidth / 2)
-            if let used = panel.limits.limits?.session?.used {
+            if let used = ringValue {
                 Circle()
                     .trim(from: 0, to: used / 100)
                     .stroke(Theme.limit(used), style: StrokeStyle(lineWidth: Theme.ringWidth, lineCap: .round))
@@ -58,9 +58,21 @@ struct GaugeView: View {
         }
     }
 
+    /// Claude : limite 5 heures. ChatGPT : fenêtre la plus courte de Codex, tant que son pourcentage vaut.
+    private var ringValue: Double? {
+        switch item {
+        case .claude: panel.limits.limits?.session?.used
+        case .codex: codexWindow?.used
+        default: nil
+        }
+    }
+
+    private var codexWindow: CodexLimits.Window? { panel.codex?.limits?.gauge(at: .now) }
+
     private var glyph: some View {
         let name = switch item {
         case .claude: "asterisk"
+        case .codex: "sparkle"
         case .weather: panel.weather.report?.condition.symbol ?? "cloud.sun"
         case .mail: "envelope"
         case .agenda: "calendar"
@@ -75,6 +87,7 @@ struct GaugeView: View {
     private var value: String {
         switch item {
         case .claude: Format.percent(panel.limits.limits?.session.map { $0.used / 100 })
+        case .codex: Format.percent(codexWindow.map { $0.used / 100 })
         case .weather: panel.weather.report.map { Format.temperature($0.temperature) } ?? "—"
         case .mail: googleValue(panel.mail) { Format.compact($0.unread) }
         case .agenda: googleValue(panel.agenda) { $0.next.map { Format.shortWhen($0) } ?? "—" }
@@ -109,6 +122,8 @@ struct GaugeView: View {
         switch item {
         case .claude: panel.limits.limits?.session == nil ? String(localized: "Claude, limite non disponible")
                                                           : String(localized: "Claude, \(value) de la limite 5 heures utilisés")
+        case .codex: codexWindow.map { String(localized: "ChatGPT par Codex, \(value) de la limite \($0.name) utilisés") }
+            ?? String(localized: "ChatGPT par Codex, limite non disponible")
         case .weather: panel.weather.report.map { String(localized: "Météo, \($0.condition.label), \(value)") }
             ?? String(localized: "Météo, non disponible")
         case .mail: needsAttention ? String(localized: "Gmail, action requise") : String(localized: "Gmail, non lus : \(value)")

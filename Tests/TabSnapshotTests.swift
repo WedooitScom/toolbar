@@ -35,6 +35,13 @@ private func samplePanel() -> PanelState {
         session: .init(used: 49, resetsAt: now.addingTimeInterval(13_600)),
         week: .init(used: 74, resetsAt: now.addingTimeInterval(176_000)),
         models: [.init(name: "Fable", window: .init(used: 93, resetsAt: now.addingTimeInterval(176_000)))], readAt: now), isLoading: false)
+    panel.codex = CodexSnapshot(hasFolder: true, limits: CodexLimits(windows: [
+        .init(used: 37, minutes: 300, resetsAt: now.addingTimeInterval(9_000)),
+        .init(used: 12, minutes: 10080, resetsAt: now.addingTimeInterval(400_000)),
+    ], plan: "plus", readAt: now.addingTimeInterval(-7_300)), usage: UsageSnapshot(reports: [.today: UsageReport(models: [
+        ModelUsage(name: "gpt-exemple-6", counts: .init(input: 820_000, output: 96_000, cacheRead: 7_400_000)),
+        ModelUsage(name: "codex-auto-review", counts: .init(input: 41_000, output: 6_200, cacheRead: 380_000)),
+    ])], fileCount: 3), lastActivity: now.addingTimeInterval(-7_300))
     let today = Calendar.current.startOfDay(for: now)
     panel.weather = WeatherState(place: WeatherPlace(id: 1, name: "Ville fictive", detail: "", latitude: 0, longitude: 0), report: WeatherReport(
         temperature: 10.4, feelsLike: 6.7, condition: .init(code: 2, isDay: false),
@@ -198,7 +205,7 @@ private func sampleTasks(_ scenario: String) async -> TasksModel {
 /// utilisent la matière de repli, sans son flou. Elles valident le contenu et les contrastes, pas le verre.
 @MainActor
 @Test(.enabled(if: outputFolder != nil),
-      arguments: ["replie", "languette", "claude", "claude-indisponible", "gmail", "gmail-lu", "gmail-expire", "calendrier",
+      arguments: ["replie", "languette", "claude", "claude-indisponible", "chatgpt", "chatgpt-reinitialise", "chatgpt-absent", "gmail", "gmail-lu", "gmail-expire", "calendrier",
                   "meteo", "meteo-sans-ville", "presse-papiers", "presse-papiers-vide", "presse-papiers-plein", "notes", "notes-illisibles", "taches", "taches-activer", "rappel", "rappel-sans-visio", "mac", "mac-arret", "mac-initiales", "mac-sans-titre", "kef", "kef-tv", "kef-veille", "kef-injoignable", "kef-refus"],
       ["clair", "sombre", "charge", "opaque", "contraste", "bleu", "jaune"])
 func renderTab(scenario: String, variant: String) async throws {
@@ -221,8 +228,17 @@ func renderTab(scenario: String, variant: String) async throws {
     }
     if scenario != "replie" { model.expand() }
     if scenario == "claude-indisponible" { model.panel.limits = LimitsState(failure: LimitsError.timedOut.message, isLoading: false) }
+    if scenario == "chatgpt-absent" { model.panel.codex = CodexSnapshot() }
+    if scenario == "chatgpt-reinitialise", var limits = model.panel.codex?.limits {
+        // Relevé de la veille : la fenêtre de 5 heures est passée, son pourcentage n'est plus montré.
+        limits.readAt = .now.addingTimeInterval(-86_400)
+        limits.windows[0].resetsAt = .now.addingTimeInterval(-60_000)
+        model.panel.codex?.limits = limits
+        model.panel.codex?.lastActivity = limits.readAt
+    }
     let item: TabItem? = switch scenario {
     case "claude", "claude-indisponible": .claude
+    case "chatgpt", "chatgpt-reinitialise", "chatgpt-absent": .codex
     case "gmail", "gmail-lu", "gmail-expire": .mail
     case "calendrier", "rappel", "rappel-sans-visio": .agenda
     case "presse-papiers", "presse-papiers-vide", "presse-papiers-plein": .clipboard
@@ -291,7 +307,7 @@ func renderBadge(scenario: String) async throws {
     panel.orderFrontRegardless()
     defer { panel.orderOut(nil) }
     try await Task.sleep(for: .milliseconds(100))
-    let cell = model.layout.cellFrame(2, in: panel.frame.size)
+    let cell = model.layout.cellFrame(3, in: panel.frame.size)
     let location = CGPoint(x: cell.midX, y: panel.frame.height - cell.midY)
     for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
         panel.sendEvent(try #require(NSEvent.mouseEvent(

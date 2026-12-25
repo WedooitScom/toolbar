@@ -24,6 +24,7 @@ final class AppModel {
 
     @ObservationIgnored private var mediaCenter: MediaCenter?
     @ObservationIgnored private let usageStore = TokenUsageStore()
+    @ObservationIgnored private let codexStore = CodexUsageStore()
     @ObservationIgnored private let session = GoogleSession()
     @ObservationIgnored private var lastGoogleRefresh = Date.distantPast
     @ObservationIgnored private var connectTask: Task<Void, Never>?
@@ -66,7 +67,10 @@ final class AppModel {
         guard !panel.isRefreshing else { return }
         panel.isRefreshing = true
         async let google: Void = refreshGoogle()
+        async let codex = codexStore.refresh()
         panel.usage = await usageStore.refresh()
+        panel.codex = await codex
+        limitAlerts.update(codex: panel.codex?.limits, isAuthorized: notifications.isAuthorized)
         await google
         panel.isRefreshing = false
     }
@@ -121,6 +125,7 @@ final class AppModel {
     /// Après l'activation d'une alerte : la lecture en cours suffit, sans relancer la commande.
     func refreshLimitAlerts() {
         limitAlerts.update(panel.limits.limits, isAuthorized: notifications.isAuthorized)
+        limitAlerts.update(codex: panel.codex?.limits, isAuthorized: notifications.isAuthorized)
     }
 
     /// Clic sur une notification : la languette s'ouvre sur le volet concerné, sans prendre le focus.

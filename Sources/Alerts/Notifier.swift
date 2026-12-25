@@ -4,11 +4,12 @@ import UserNotifications
 
 /// Volet que la languette ouvre au clic sur une notification.
 enum NotificationTarget: String, Sendable {
-    case claude, agenda
+    case claude, codex, agenda
 
     var item: TabItem {
         switch self {
         case .claude: .claude
+        case .codex: .codex
         case .agenda: .agenda
         }
     }

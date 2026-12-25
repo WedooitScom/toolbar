@@ -21,6 +21,7 @@ enum SyncedSettings {
     @MainActor static var defaultsKeys: [String] { [
         RadioFavorites.key, GlassAppearance.transparencyKey, GlassAppearance.tintKey, AppModel.weatherPlaceKey,
         LimitAlerts.thresholdKey, LimitAlerts.Kind.session.enabledKey, LimitAlerts.Kind.week.enabledKey,
+        LimitAlerts.Kind.codexSession.enabledKey, LimitAlerts.Kind.codexWeek.enabledKey,
         ReminderPlan.enabledKey, ReminderPlan.leadKey, ReminderPlan.videoOnlyKey,
         ClipboardStore.excludedKey, MusicModel.badgeKey, "lastfmEnabled", "lastfmMac", "lastfmKef",
     ] }

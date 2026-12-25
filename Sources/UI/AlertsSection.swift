@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// Alertes de limite Claude. L'autorisation de notifier n'est demandée qu'en activant un interrupteur.
+/// Alertes de limite Claude et Codex. L'autorisation de notifier n'est demandée qu'en activant un interrupteur.
 struct AlertsSection: View {
     let model: AppModel
     @AppStorage(LimitAlerts.Kind.session.enabledKey) private var session = LimitAlerts.Kind.session.enabledByDefault
     @AppStorage(LimitAlerts.Kind.week.enabledKey) private var week = LimitAlerts.Kind.week.enabledByDefault
+    @AppStorage(LimitAlerts.Kind.codexSession.enabledKey) private var codexSession = LimitAlerts.Kind.codexSession.enabledByDefault
+    @AppStorage(LimitAlerts.Kind.codexWeek.enabledKey) private var codexWeek = LimitAlerts.Kind.codexWeek.enabledByDefault
     @AppStorage(LimitAlerts.thresholdKey) private var threshold = LimitAlerts.defaultThreshold
 
     private var access: NotificationAccess { model.notifications }
@@ -19,6 +21,14 @@ struct AlertsSection: View {
             Text("Alertes de limite Claude")
         } footer: {
             Text("Une notification quand le seuil est atteint, une seule fois par fenêtre, puis une à la réinitialisation. Un clic ouvre la languette sur Claude.")
+        }
+        Section {
+            toggle("Alerte de limite 5 h", isOn: $codexSession, kind: .codexSession)
+            toggle("Alerte de limite 7 jours", isOn: $codexWeek, kind: .codexWeek)
+        } header: {
+            Text("Alertes de limite ChatGPT (Codex)")
+        } footer: {
+            Text("Même seuil que Claude. Codex CLI ne reçoit ses limites qu’en cours d’usage : l’alerte part au premier relevé au-dessus du seuil. Un clic ouvre la languette sur ChatGPT.")
         }
         .task { await access.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in Task { await access.refresh() } }

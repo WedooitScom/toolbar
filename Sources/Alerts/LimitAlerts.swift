@@ -2,24 +2,23 @@ import Foundation
 
 /// Alertes de limite d'abonnement : une au seuil, une seule fois par fenêtre, puis une à la réinitialisation.
 /// La fenêtre est reconnue à son heure de réinitialisation, lue à la minute près.
+/// Claude : limites 5 h et 7 jours. Codex : sa fenêtre la plus courte (moins d'un jour) et la plus longue.
 @MainActor
 final class LimitAlerts {
     enum Kind: String, CaseIterable, Sendable {
-        case session, week
+        case session, week, codexSession, codexWeek
 
-        var name: String {
-            switch self {
-            case .session: String(localized: "5 h")
-            case .week: String(localized: "7 jours")
-            }
-        }
+        static let claude: [Self] = [.session, .week]
+        static let codex: [Self] = [.codexSession, .codexWeek]
+
+        var isCodex: Bool { Self.codex.contains(self) }
 
         fileprivate var resetID: String { "limit-reset-\(rawValue)" }
         fileprivate var thresholdID: String { "limit-threshold-\(rawValue)" }
         fileprivate var stateKey: String { "limitAlert.\(rawValue).window" }
         var enabledKey: String { "limitAlert.\(rawValue).enabled" }
         /// 5 h activée (mais sans effet tant que les notifications ne sont pas autorisées), 7 j désactivée.
-        var enabledByDefault: Bool { self == .session }
+        var enabledByDefault: Bool { self == .session || self == .codexSession }
     }
 
     static let thresholdKey = "limitAlert.threshold"
@@ -60,12 +59,19 @@ final class LimitAlerts {
 
     /// À chaque lecture des limites. `isAuthorized` : notifications permises par macOS.
     func update(_ limits: SubscriptionLimits?, isAuthorized: Bool, now: Date = .now) {
-        for kind in Kind.allCases {
-            let window = switch kind {
-            case .session: limits?.session
-            case .week: limits?.week
-            }
-            update(kind, window: window, isAuthorized: isAuthorized && isEnabled(kind), now: now)
+        update(.session, window: limits?.session.map { ($0.used, $0.resetsAt) }, name: String(localized: "5 h"),
+               isAuthorized: isAuthorized && isEnabled(.session), now: now)
+        update(.week, window: limits?.week.map { ($0.used, $0.resetsAt) }, name: String(localized: "7 jours"),
+               isAuthorized: isAuthorized && isEnabled(.week), now: now)
+    }
+
+    /// À chaque lecture des journaux de Codex. Les limites peuvent dater du dernier usage de Codex.
+    func update(codex limits: CodexLimits?, isAuthorized: Bool, now: Date = .now) {
+        let windows = limits?.windows ?? []
+        for kind in Kind.codex {
+            let window = kind == .codexSession ? windows.first { $0.minutes < 1440 } : windows.last { $0.minutes >= 1440 }
+            update(kind, window: window.map { ($0.used, $0.resetsAt) }, name: window?.name ?? "",
+                   isAuthorized: isAuthorized && isEnabled(kind), now: now)
         }
     }
 
@@ -75,16 +81,17 @@ final class LimitAlerts {
         defaults.removeObject(forKey: kind.stateKey)
     }
 
-    private func update(_ kind: Kind, window: SubscriptionLimits.Window?, isAuthorized: Bool, now: Date) {
+    private func update(_ kind: Kind, window: (used: Double, resetsAt: Date?)?, name: String, isAuthorized: Bool, now: Date) {
         // Sans heure de réinitialisation, la fenêtre est inconnue : rien n'est décidé.
         guard let window, let resetsAt = window.resetsAt else { return }
+        let target: NotificationTarget = kind.isCodex ? .codex : .claude
         if let alerted = alertedWindow(kind), !Self.same(alerted, resetsAt) {
             if alerted > now {
                 // Fenêtre changée avant l'heure prévue : la notification programmée serait fausse.
                 notifier.cancel(ids: [kind.resetID])
                 if isAuthorized, window.used < Double(threshold) {
-                    notifier.post(id: kind.resetID, title: String(localized: "Limite \(kind.name) de Claude réinitialisée"),
-                                  body: String(localized: "Utilisation actuelle : \(Int(window.used)) %."), target: .claude, at: nil)
+                    notifier.post(id: kind.resetID, title: Self.resetTitle(kind, name),
+                                  body: String(localized: "Utilisation actuelle : \(Int(window.used)) %."), target: target, at: nil)
                 }
             }
             // Sinon, la notification programmée a été montrée à l'heure : la nouvelle fenêtre le confirme.
@@ -93,12 +100,21 @@ final class LimitAlerts {
         guard isAuthorized, window.used >= Double(threshold), alertedWindow(kind) == nil, resetsAt > now else { return }
         let today = calendar.isDate(resetsAt, inSameDayAs: now)
         let time = resetsAt.formatted(Date.FormatStyle(date: today ? .omitted : .abbreviated, time: .shortened).locale(Format.locale))
-        notifier.post(id: kind.thresholdID, title: String(localized: "Limite \(kind.name) de Claude : \(Int(window.used)) % utilisés"),
+        let used = Int(window.used)
+        notifier.post(id: kind.thresholdID,
+                      title: kind.isCodex ? String(localized: "Limite \(name) de Codex : \(used) % utilisés")
+                                          : String(localized: "Limite \(name) de Claude : \(used) % utilisés"),
                       body: today ? String(localized: "Réinitialisation à \(time).") : String(localized: "Réinitialisation le \(time)."),
-                      target: .claude, at: nil)
-        notifier.post(id: kind.resetID, title: String(localized: "Limite \(kind.name) de Claude réinitialisée"),
-                      body: String(localized: "Vous pouvez de nouveau utiliser Claude."), target: .claude, at: resetsAt)
+                      target: target, at: nil)
+        notifier.post(id: kind.resetID, title: Self.resetTitle(kind, name),
+                      body: kind.isCodex ? String(localized: "Vous pouvez de nouveau utiliser Codex.")
+                                         : String(localized: "Vous pouvez de nouveau utiliser Claude."),
+                      target: target, at: resetsAt)
         defaults.set(resetsAt.timeIntervalSince1970, forKey: kind.stateKey)
+    }
+
+    private static func resetTitle(_ kind: Kind, _ name: String) -> String {
+        kind.isCodex ? String(localized: "Limite \(name) de Codex réinitialisée") : String(localized: "Limite \(name) de Claude réinitialisée")
     }
 
     static func same(_ first: Date, _ second: Date) -> Bool { abs(first.timeIntervalSince(second)) < sameWindowTolerance }

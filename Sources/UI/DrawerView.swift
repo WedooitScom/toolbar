@@ -27,6 +27,7 @@ struct DrawerView: View {
     private var title: String {
         switch item {
         case .claude: "Claude"
+        case .codex: "ChatGPT"
         case .weather: model.panel.weather.place?.name ?? String(localized: "Météo")
         case .mail: "Gmail"
         case .agenda: String(localized: "Calendrier")
@@ -63,6 +64,8 @@ struct DrawerView: View {
         switch item {
         case .claude:
             ClaudeDetail(model: model)
+        case .codex:
+            CodexDetail(model: model)
         case .weather:
             WeatherDetail(state: model.panel.weather, actions: actions)
         case .mail:

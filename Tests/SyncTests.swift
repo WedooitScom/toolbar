@@ -139,7 +139,8 @@ final class SyncLastFMStore: LastFMStore, @unchecked Sendable {
             #expect(!keys.contains(local), "\(local)")
         }
         #expect(keys.isSuperset(of: [RadioFavorites.key, GlassAppearance.tintKey, GlassAppearance.transparencyKey, AppModel.weatherPlaceKey,
-                                     LimitAlerts.thresholdKey, ReminderPlan.leadKey, ClipboardStore.excludedKey, MusicModel.badgeKey]))
+                                     LimitAlerts.thresholdKey, LimitAlerts.Kind.codexSession.enabledKey, LimitAlerts.Kind.codexWeek.enabledKey,
+                                     ReminderPlan.leadKey, ClipboardStore.excludedKey, MusicModel.badgeKey]))
     }
 
     @Test func firstKefClaimOwnsTheScrobble() {

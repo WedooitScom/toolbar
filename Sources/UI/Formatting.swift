@@ -34,6 +34,16 @@ enum Format {
         return String(localized: "dans \(minutes) min")
     }
 
+    /// « à l’instant », « il y a 12 min », « il y a 3 h », « il y a 2 j ».
+    static func ago(_ date: Date, from now: Date) -> String {
+        let minutes = Int(now.timeIntervalSince(date) / 60)
+        if minutes < 1 { return String(localized: "à l’instant") }
+        if minutes < 60 { return String(localized: "il y a \(minutes) min") }
+        let hours = minutes / 60
+        if hours < 24 { return String(localized: "il y a \(hours) h") }
+        return String(localized: "il y a \(hours / 24) j")
+    }
+
     static func time(_ date: Date, calendar: Calendar = .current) -> String {
         date.formatted(style(calendar).hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
     }

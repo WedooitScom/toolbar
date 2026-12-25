@@ -33,6 +33,8 @@ struct PanelState: Equatable, Sendable {
     /// nil pendant la première lecture des logs.
     var usage: UsageSnapshot?
     var limits = LimitsState()
+    /// Limites et tokens de Codex CLI ; nil pendant la première lecture.
+    var codex: CodexSnapshot?
     var weather = WeatherState()
     var mail: GoogleSection<MailSummary> = .loading
     var agenda: GoogleSection<AgendaSummary> = .loading

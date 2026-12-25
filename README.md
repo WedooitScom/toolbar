@@ -4,7 +4,7 @@
 
 **Everything I check during the day, in a glass tab on the edge of the screen.**
 
-Claude limits · Gmail · Calendar · Weather · Web radio and KEF speakers · Clipboard · Notes · Tasks
+Claude and ChatGPT limits · Gmail · Calendar · Weather · Web radio and KEF speakers · Clipboard · Notes · Tasks
 
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-black?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
@@ -29,6 +29,7 @@ The menu bar always shows what matters most: the track that's playing and where 
 | | |
 |---|---|
 | ✳️ **Claude** | 5-hour and 7-day subscription limits, Claude Code token share by model, and an alert before you hit a limit. |
+| ✦ **ChatGPT** | Codex usage limits for your ChatGPT plan and Codex token share by model, read from Codex CLI's local logs. The figures date from your last Codex session, and the panel says how old they are. |
 | ✉️ **Gmail** | Unread count and the 5 latest messages. One click opens the conversation in the right account. |
 | 📅 **Calendar** | Current event, what's next, and a "Join" button for video calls. The tab opens by itself 5 minutes before a meeting. |
 | 🌤️ **Weather** | Current conditions, the next few hours and three days ahead, from Open-Meteo. |
@@ -56,6 +57,7 @@ Toolbar speaks **English and French**: it follows your Mac's language, or pick o
 - **No server.** Toolbar talks directly to Google, Open-Meteo, Last.fm and your speakers. Nothing goes anywhere else.
 - **Read-only Google access**: mail headers (never message bodies) and calendar events.
 - **Claude limits** come from the `claude` command itself. Toolbar never touches Claude Code's tokens.
+- **ChatGPT figures** come from Codex CLI's session logs in `~/.codex/sessions`, read-only. Only token counters, limits, plan and model names are read: conversation lines are skipped without being decoded.
 - **Credentials live in the Keychain**, notes are encrypted with AES-GCM, and sync data is encrypted before it leaves the Mac.
 - **Bring your own keys**: everyone creates their own Google client and Last.fm key. This repository contains none.
 
@@ -78,7 +80,7 @@ The script builds the app, installs it in `/Applications` and launches it. Every
 
 ## Under the hood
 
-SwiftUI and AppKit, Swift 6 with strict concurrency, and no external dependencies. Non-activating `NSPanel`s, Liquid Glass with a fallback to classic materials, EventKit, CryptoKit, and more than 190 tests.
+SwiftUI and AppKit, Swift 6 with strict concurrency, and no external dependencies. Non-activating `NSPanel`s, Liquid Glass with a fallback to classic materials, EventKit, CryptoKit, and more than 210 tests.
 
 Architecture, data sources, stored files and sync details: [docs/TECHNIQUE.md](docs/TECHNIQUE.md) (in French).
 

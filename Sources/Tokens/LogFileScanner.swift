@@ -45,7 +45,7 @@ enum LogFileScanner {
     }
 
     /// Une reprise n'est valable que si elle tombe toujours juste après un saut de ligne.
-    private static func endsLine(_ descriptor: Int32, at offset: Int64) -> Bool {
+    static func endsLine(_ descriptor: Int32, at offset: Int64) -> Bool {
         guard offset > 0 else { return true }
         var byte: UInt8 = 0
         return pread(descriptor, &byte, 1, offset - 1) == 1 && byte == UInt8(ascii: "\n")
@@ -53,7 +53,7 @@ enum LogFileScanner {
 
     /// Appelle `body` pour chaque ligne terminée et renvoie la position de fin de la dernière.
     /// Une ligne finale sans saut de ligne est en cours d'écriture : elle sera relue plus tard.
-    private static func readLines(_ descriptor: Int32, from start: Int64,
+    static func readLines(_ descriptor: Int32, from start: Int64,
                                   body: (UnsafeRawBufferPointer, Int64) -> Void) throws -> Int64 {
         var capacity = chunkSize
         var buffer = UnsafeMutableRawPointer.allocate(byteCount: capacity, alignment: 1)
