@@ -42,27 +42,31 @@ struct BarStateTests {
         #expect(BarSettings(defaults: defaults) == BarSettings())
         defaults.set("cercle", forKey: BarSettings.shapeKey)
         defaults.set(3, forKey: BarSettings.sizeKey)
+        defaults.set("aveuglant", forKey: BarSettings.glowKey)
         defaults.set("oui", forKey: BarSettings.discKey)
         defaults.set(7, forKey: BarSettings.leadKey)
         #expect(BarSettings(defaults: defaults) == BarSettings())
         defaults.set("line", forKey: BarSettings.shapeKey)
         defaults.set("large", forKey: BarSettings.sizeKey)
+        defaults.set("vivid", forKey: BarSettings.glowKey)
         defaults.set(false, forKey: BarSettings.discKey)
         defaults.set(30, forKey: BarSettings.leadKey)
         let settings = BarSettings(defaults: defaults)
-        #expect(settings.shape == .line && settings.size == .large && !settings.showsDisc && settings.lead == 30)
+        #expect(settings.shape == .line && settings.size == .large && settings.glow == .vivid && !settings.showsDisc && settings.lead == 30)
     }
 }
 
 struct BarLayoutTests {
     private static let all: [BarLayout] = BarShape.allCases.flatMap { shape in
         BarSize.allCases.flatMap { size in
-            [nil, TabItem.claude].flatMap { item in [false, true].map { BarLayout(shape: shape, size: size, alertItem: item, hasDisc: $0) } }
+            BarGlow.allCases.flatMap { glow in
+                [nil, TabItem.claude].flatMap { item in [false, true].map { BarLayout(shape: shape, size: size, glow: glow, alertItem: item, hasDisc: $0) } }
+            }
         }
     }
 
-    private func size(_ shape: BarShape, _ size: BarSize = .medium, alert: Bool = false, disc: Bool = false) -> CGSize {
-        BarLayout(shape: shape, size: size, alertItem: alert ? .agenda : nil, hasDisc: disc).bodySize
+    private func size(_ shape: BarShape, _ size: BarSize = .medium, glow: BarGlow = .discreet, alert: Bool = false, disc: Bool = false) -> CGSize {
+        BarLayout(shape: shape, size: size, glow: glow, alertItem: alert ? .agenda : nil, hasDisc: disc).bodySize
     }
 
     @Test func dimensions() {
@@ -80,13 +84,37 @@ struct BarLayoutTests {
         #expect(BarLayout(size: .large, alertItem: .claude).lightLength == 150)
     }
 
+    @Test func glowWidensTheBarAtRest() {
+        #expect(BarGlow.allCases.map { size(.wave, .large, glow: $0) } == [CGSize(width: 7, height: 136), CGSize(width: 12, height: 144), CGSize(width: 15, height: 152)])
+        #expect(BarGlow.allCases.map { size(.tab, .large, glow: $0) } == [CGSize(width: 10, height: 114), CGSize(width: 12, height: 116), CGSize(width: 14, height: 118)])
+        #expect(BarGlow.allCases.map { size(.line, .large, glow: $0) } == [CGSize(width: 5, height: 100), CGSize(width: 6, height: 100), CGSize(width: 6.5, height: 100)])
+        #expect(BarGlow.allCases.map { BarLayout(glow: $0).lightWidth } == [3, 4, 4.5])
+        // Le halo du repos reste plus léger que celui des alertes.
+        #expect(BarGlow.allCases.allSatisfy { $0.halo < 1 })
+    }
+
+    @Test(arguments: all.filter { $0.alertItem != nil }) func glowLeavesAlertsUnchanged(layout: BarLayout) {
+        var discreet = layout
+        discreet.glow = .discreet
+        #expect(layout.lightWidth == 3)
+        #expect(layout.bodySize == discreet.bodySize && layout.light == discreet.light && layout.outline == discreet.outline)
+        #expect(layout.discCenter(in: canvas) == discreet.discCenter(in: canvas) && layout.textCenter(in: canvas) == discreet.textCenter(in: canvas))
+    }
+
+    /// La largeur suit la transition avec le reste de la lumière.
+    @Test func lightWidthIsAnimatable() {
+        var light = BarLayout(glow: .vivid).light
+        light.animatableData = BarLayout(alertItem: .claude).light.animatableData
+        #expect(light == BarLayout(alertItem: .claude).light)
+    }
+
     /// Lumière à l'écran, à la bonne longueur, et dans le verre sauf aux pointes de la vague au repos.
     @Test(arguments: all) func lightStaysOnScreen(layout: BarLayout) {
         let rect = CGRect(origin: .zero, size: canvas)
         let line = layout.light.path(in: rect)
-        #expect(line.boundingRect.maxX + BarLayout.lightWidth / 2 <= canvas.width)
+        #expect(line.boundingRect.maxX + layout.lightWidth / 2 <= canvas.width)
         #expect(abs(line.boundingRect.midY - canvas.height / 2) < 0.01)
-        #expect(line.boundingRect.height + BarLayout.lightWidth <= layout.lightLength + 0.01)
+        #expect(line.boundingRect.height + layout.lightWidth <= layout.lightLength + 0.01)
         #expect(line.boundingRect.height > layout.lightLength * 0.75)
         guard layout.shape != .line else { return }
         let glass = layout.outline.path(in: rect)
@@ -97,7 +125,7 @@ struct BarLayoutTests {
     @Test(arguments: all.filter(\.hasDisc)) func discFitsInTheShape(layout: BarLayout) {
         let center = layout.discCenter(in: canvas), radius = BarLayout.discDiameter / 2
         let shape = layout.visiblePath(in: canvas)
-        let light = layout.light.path(in: CGRect(origin: .zero, size: canvas)).strokedPath(StrokeStyle(lineWidth: BarLayout.lightWidth, lineCap: .round))
+        let light = layout.light.path(in: CGRect(origin: .zero, size: canvas)).strokedPath(StrokeStyle(lineWidth: layout.lightWidth, lineCap: .round))
         // `Path.contains` approche les cercles par des segments, à une fraction de point près.
         for degrees in stride(from: 0.0, to: 360, by: 15) {
             let point = CGPoint(x: center.x + cos(degrees * .pi / 180) * (radius - 0.6), y: center.y + sin(degrees * .pi / 180) * (radius - 0.6))
@@ -469,11 +497,12 @@ struct DiscTests {
 
 /// Vraies fenêtres, affichées moins d'une seconde : à activer par `TEST_RUNNER_EDGE_WINDOW_CHECK=1`. Aucun clic.
 @MainActor
-@Test(.enabled(if: ProcessInfo.processInfo.environment["EDGE_WINDOW_CHECK"] != nil), arguments: BarShape.allCases)
-func windowServerFollowsTheShape(shape: BarShape) async throws {
+@Test(.enabled(if: ProcessInfo.processInfo.environment["EDGE_WINDOW_CHECK"] != nil), arguments: BarShape.allCases, BarGlow.allCases)
+func windowServerFollowsTheShape(shape: BarShape, glow: BarGlow) async throws {
     _ = NSApplication.shared
     let defaults = MemoryDefaults()
     defaults.set(shape.rawValue, forKey: BarSettings.shapeKey)
+    defaults.set(glow.rawValue, forKey: BarSettings.glowKey)
     let model = TabModel(bar: EdgeBarModel(defaults: defaults) { t0 })
     let music = MusicModel(favorites: RadioFavorites(defaults: defaults), speaker: SpeakerModel { KefClient(host: "enceinte.test", send: FakeSpeaker.send(state: "stopped")) },
                            player: FakePlayer(), lastfm: LastFMTests.model(credentials: nil), defaults: defaults)
@@ -500,7 +529,7 @@ func windowServerFollowsTheShape(shape: BarShape) async throws {
             let around = [(-1, 0), (1, 0), (0, -1), (0, 1)].map { layout.isHovered(at: CGPoint(x: point.x + $0.0, y: point.y + $0.1), in: frame.size) }
             return Set(around).count == 1
         }
-        print("FENÊTRES \(shape.rawValue) \(name) : \(inside) points reçus, \(wrong.count) écarts dont \(edge.count) hors contour")
+        print("FENÊTRES \(shape.rawValue) \(glow.rawValue) \(name) : \(inside) points reçus, \(wrong.count) écarts dont \(edge.count) hors contour")
         #expect(inside > 0 && edge.isEmpty)
     }
     try await Task.sleep(for: .milliseconds(120))

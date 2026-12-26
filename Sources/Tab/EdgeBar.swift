@@ -12,20 +12,37 @@ enum BarSize: String, CaseIterable, Sendable {
     var hoverHeight: CGFloat { switch self { case .small: 180; case .medium: 260; case .large: 360 } }
 }
 
+/// Éclat de la lumière au repos. Les alertes gardent le leur.
+enum BarGlow: String, CaseIterable, Sendable {
+    case discreet, normal, vivid
+
+    var lightWidth: CGFloat { switch self { case .discreet: 3; case .normal: 4; case .vivid: 4.5 } }
+    var opacity: Double { self == .discreet ? 0.7 : 1 }
+    /// Débord du filet sombre : le blanc plein en demande un peu plus sur un fond blanc.
+    var rim: CGFloat { self == .discreet ? 0.6 : 1 }
+    /// Force du halo, 1 pour celui des alertes.
+    var halo: Double { switch self { case .discreet: 0; case .normal: 0.45; case .vivid: 0.8 } }
+    /// Verre au repos : largeur, et hauteur ajoutée à la longueur du trait.
+    var wave: CGSize { switch self { case .discreet: CGSize(width: 7, height: 36); case .normal: CGSize(width: 12, height: 44); case .vivid: CGSize(width: 15, height: 52) } }
+    var tab: CGSize { switch self { case .discreet: CGSize(width: 10, height: 14); case .normal: CGSize(width: 12, height: 16); case .vivid: CGSize(width: 14, height: 18) } }
+}
+
 /// Réglages de la barre. Une valeur absente ou inconnue donne le choix par défaut.
 struct BarSettings: Equatable, Sendable {
     static let shapeKey = "bar.shape"
     static let sizeKey = "bar.size"
+    static let glowKey = "bar.glow"
     static let discKey = "bar.disc"
     static let limitKey = "bar.limit"
     static let meetingKey = "bar.meeting"
     static let leadKey = "bar.meetingLead"
-    static let keys = [shapeKey, sizeKey, discKey, limitKey, meetingKey, leadKey]
+    static let keys = [shapeKey, sizeKey, glowKey, discKey, limitKey, meetingKey, leadKey]
     static let leads = [5, 10, 15, 20, 30]
     static let defaultLead = 15
 
     var shape = BarShape.wave
     var size = BarSize.medium
+    var glow = BarGlow.normal
     var showsDisc = true
     var showsLimit = true
     var showsMeeting = true
@@ -37,6 +54,7 @@ struct BarSettings: Equatable, Sendable {
     init(defaults: UserDefaults) {
         shape = defaults.string(forKey: Self.shapeKey).flatMap(BarShape.init) ?? shape
         size = defaults.string(forKey: Self.sizeKey).flatMap(BarSize.init) ?? size
+        glow = defaults.string(forKey: Self.glowKey).flatMap(BarGlow.init) ?? glow
         showsDisc = defaults.object(forKey: Self.discKey) as? Bool ?? showsDisc
         showsLimit = defaults.object(forKey: Self.limitKey) as? Bool ?? showsLimit
         showsMeeting = defaults.object(forKey: Self.meetingKey) as? Bool ?? showsMeeting
@@ -75,31 +93,32 @@ struct BarState: Equatable, Sendable {
 /// Géométrie de la barre dans un repère dont l'origine est en haut à gauche, collée au bord droit et centrée en hauteur.
 struct BarLayout: Equatable, Sendable {
     static let discDiameter: CGFloat = 23
-    static let lightWidth: CGFloat = 3
     static let bandWidth: CGFloat = 6
 
     var shape = BarShape.wave
     var size = BarSize.medium
+    var glow = BarGlow.normal
     /// Volet de l'alerte en cours, nil sans alerte.
     var alertItem: TabItem?
     var hasDisc = false
 
     private var hasAlert: Bool { alertItem != nil }
     var lightLength: CGFloat { size.length * (hasAlert ? 1.5 : 1) }
+    var lightWidth: CGFloat { hasAlert ? 3 : glow.lightWidth }
     /// Icône et nombre : le trait seul n'en a pas.
     var showsText: Bool { hasAlert && shape != .line }
 
     var bodySize: CGSize {
         let length = lightLength
         switch (shape, hasDisc, hasAlert) {
-        case (.wave, false, false): return CGSize(width: 7, height: length + 36)
+        case (.wave, false, false): return CGSize(width: glow.wave.width, height: length + glow.wave.height)
         case (.wave, true, false): return CGSize(width: 36, height: max(length + 50, 112))
         case (.wave, false, true): return CGSize(width: 36, height: max(length + 50, 124))
         case (.wave, true, true): return CGSize(width: 38, height: max(length + 50, 160))
-        case (.tab, false, false): return CGSize(width: 10, height: length + 14)
+        case (.tab, false, false): return CGSize(width: glow.tab.width, height: length + glow.tab.height)
         case (.tab, true, _): return CGSize(width: 36, height: max(length + 14, hasAlert ? 100 : 44))
         case (.tab, false, true): return CGSize(width: 31, height: max(length + 14, 66))
-        case (.line, _, _): return CGSize(width: hasDisc ? 7 + Self.discDiameter : 5, height: length)
+        case (.line, _, _): return CGSize(width: lightWidth + (hasDisc ? 4 + Self.discDiameter : 2), height: length)
         }
     }
 
@@ -109,14 +128,22 @@ struct BarLayout: Equatable, Sendable {
         return EdgeOutline(tab: TabOutline(width: shape == .tab ? body.width : 0, height: body.height), wave: wave)
     }
 
-    var light: BarLight { BarLight(wave: outline.wave, length: lightLength, inset: shape == .line ? 3.5 : 5) }
+    var light: BarLight {
+        let inset: CGFloat = switch shape {
+        case .line: 2 + lightWidth / 2
+        // Au milieu du verre, tant qu'il est vide.
+        case .tab where !hasDisc && !hasAlert: bodySize.width / 2
+        case .tab, .wave: 5
+        }
+        return BarLight(wave: outline.wave, length: lightLength, inset: inset, width: lightWidth)
+    }
 
     /// Distance du bord droit au centre du disque et des textes, à droite de la lumière (vague) ou à sa gauche.
     private var contentInset: CGFloat {
         switch shape {
-        case .wave: (bodySize.width - 4) / 2
-        case .tab: (bodySize.width + 6.5) / 2
-        case .line: 7 + Self.discDiameter / 2
+        case .wave: (bodySize.width - 1 - lightWidth) / 2
+        case .tab: (bodySize.width + 5 + lightWidth / 2) / 2
+        case .line: 4 + lightWidth + Self.discDiameter / 2
         }
     }
 
@@ -140,7 +167,7 @@ struct BarLayout: Equatable, Sendable {
     func visiblePath(in size: CGSize) -> Path {
         let rect = CGRect(origin: .zero, size: size)
         guard shape == .line else { return outline.path(in: rect) }
-        let line = light.path(in: rect).strokedPath(StrokeStyle(lineWidth: Self.lightWidth, lineCap: .round))
+        let line = light.path(in: rect).strokedPath(StrokeStyle(lineWidth: lightWidth, lineCap: .round))
         return hasDisc ? line.union(Path(ellipseIn: disc(in: size))) : line
     }
 
@@ -189,8 +216,9 @@ struct WaveOutline: Equatable, Sendable {
         return path
     }
 
-    /// Ligne qui suit le contour à `inset` à l'intérieur, sur `length` centrée au milieu, sans sortir de l'écran.
-    func line(length: CGFloat, inset: CGFloat, in rect: CGRect) -> Path {
+    /// Ligne de largeur `width` qui suit le contour, à 1 point à l'intérieur, sur `length` centrée au milieu, sans sortir de l'écran.
+    func line(length: CGFloat, width lineWidth: CGFloat, in rect: CGRect) -> Path {
+        let inset = lineWidth / 2 + 1
         let (start, control1, control2, end) = upperCurve(in: rect)
         let middle = CGPoint(x: end.x, y: rect.midY)
         // Du milieu vers le haut : partie droite, puis courbe à rebours.
@@ -212,7 +240,7 @@ struct WaveOutline: Equatable, Sendable {
             (previous, remaining) = (point, remaining - distance)
         }
         // Vague au repos, plus fine que la ligne vers ses pointes : la courbure est réduite pour rester à l'écran, sans angle.
-        let (base, limit, reach) = (points[0].x, rect.maxX - 2, points.map(\.x).max() ?? 0)
+        let (base, limit, reach) = (points[0].x, rect.maxX - lineWidth / 2 - 0.5, points.map(\.x).max() ?? 0)
         if reach > limit { points = points.map { CGPoint(x: base + ($0.x - base) * max(limit - base, 0) / (reach - base), y: $0.y) } }
         let lower = points.dropFirst().map { CGPoint(x: $0.x, y: 2 * rect.midY - $0.y) }
         var path = Path()
@@ -246,19 +274,20 @@ struct BarLight: Shape, Equatable {
     var wave: WaveOutline
     var length: CGFloat
     var inset: CGFloat
+    var width: CGFloat
 
-    var animatableData: AnimatablePair<AnimatablePair<TabOutline.Pair, CGFloat>, TabOutline.Pair> {
-        get { .init(.init(.init(wave.width, wave.height), wave.swell), .init(length, inset)) }
+    var animatableData: AnimatablePair<AnimatablePair<TabOutline.Pair, CGFloat>, AnimatablePair<TabOutline.Pair, CGFloat>> {
+        get { .init(.init(.init(wave.width, wave.height), wave.swell), .init(.init(length, inset), width)) }
         set {
             wave = WaveOutline(width: newValue.first.first.first, height: newValue.first.first.second, swell: newValue.first.second)
-            (length, inset) = (newValue.second.first, newValue.second.second)
+            (length, inset, width) = (newValue.second.first.first, newValue.second.first.second, newValue.second.second)
         }
     }
 
     func path(in rect: CGRect) -> Path {
         // Les bouts arrondis comptent dans la longueur.
-        let length = max(length - BarLayout.lightWidth, 0)
-        if wave.width > 0.5 { return wave.line(length: length, inset: 2.5, in: rect) }
+        let length = max(length - width, 0)
+        if wave.width > 0.5 { return wave.line(length: length, width: width, in: rect) }
         var path = Path()
         path.move(to: CGPoint(x: rect.maxX - inset, y: rect.midY - length / 2))
         path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.midY + length / 2))

@@ -41,17 +41,19 @@ struct EdgeBarView: View {
     }
 
     private func light(_ line: BarLight) -> some View {
-        func stroke(_ width: CGFloat) -> StrokeStyle { StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round) }
+        func stroke(_ extra: CGFloat = 0) -> StrokeStyle { StrokeStyle(lineWidth: line.width + extra, lineCap: .round, lineJoin: .round) }
+        let glow = bar.settings.glow, halo = tint == nil ? glow.halo : 1, rim = tint == nil ? glow.rim : 0.6
+        let color = tint ?? Theme.barLight.opacity(glow.opacity)
         return ZStack {
-            // Halo de la couleur de l'alerte, puis filet sombre : la ligne reste visible sur un fond blanc.
-            if let tint {
-                line.stroke(tint, style: stroke(BarLayout.lightWidth))
-                    .shadow(color: tint.opacity(0.9), radius: 3)
-                    .shadow(color: tint.opacity(0.6), radius: 7)
+            // Halo de la couleur de la ligne, puis filet sombre : la ligne reste visible sur un fond blanc.
+            if halo > 0 {
+                line.stroke(color, style: stroke())
+                    .shadow(color: color.opacity(0.9 * halo), radius: 3)
+                    .shadow(color: color.opacity(0.6 * halo), radius: 7)
                     .transition(.opacity)
             }
-            line.stroke(.black.opacity(0.38), style: stroke(BarLayout.lightWidth + 1.2))
-            line.stroke(tint ?? Theme.barLight, style: stroke(BarLayout.lightWidth))
+            line.stroke(.black.opacity(0.38), style: stroke(rim * 2))
+            line.stroke(color, style: stroke())
         }
     }
 

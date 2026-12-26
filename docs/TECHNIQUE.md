@@ -21,6 +21,7 @@ Elle prévient aussi quand une limite Claude ou Codex approche, et se déploie s
 
 - **Barre** (ligne lumineuse au bord droit, languette repliée) : la survoler un instant (60 ms) ou cliquer dessus déploie la languette. La zone de survol, invisible, est une bande de 6 points bien plus haute que la ligne (180, 260 ou 360 points selon la taille), plus la forme visible ; un bouton de souris enfoncé n'ouvre rien, pour laisser une barre de défilement tranquille. Trois formes : vague de verre (par défaut), languette, trait seul.
   - *Blanche* en temps normal ; *orange* quand la limite Claude (5 heures ou 7 jours, la plus haute) atteint le seuil des alertes, même sans notifications ; *bleue* de 15 minutes avant une réunion (délai réglable) à 5 minutes après son début. La réunion passe avant la limite. Vague et languette affichent aussi le pourcentage ou les minutes restantes. « Rejoindre » ou « Ignorer » éteint le bleu pour cet événement.
+  - *Éclat au repos* : discret (trait gris de 3 points, sans halo), normal (par défaut : 4 points, blanc plein, halo doux) ou vif (4,5 points, bosse plus large, halo plus marqué). Il ne change que la ligne blanche, avec ou sans disque : les alertes gardent leur aspect, et leur halo reste le plus fort.
   - *Disque* : pochette du morceau en cours, qui tourne tant que la musique joue sur le Mac ou la KEF (arrêté si « Réduire les animations » est actif).
   - Le pointeur sur le disque ouvre Musique ; ailleurs, Calendrier (bleu) ou Claude (orange) ; sans alerte, la languette seule.
 - **Pastille** : la survoler ou cliquer dessus ouvre son volet. L'épingle le garde ouvert ; sinon tout se replie peu après la sortie du pointeur.
@@ -33,7 +34,7 @@ Elle prévient aussi quand une limite Claude ou Codex approche, et se déploie s
 - **Alertes de limite** : une notification quand la limite 5 h atteint 80 % (seuil réglable), une seule fois par fenêtre, puis une à sa réinitialisation. 7 jours : même logique, désactivée par défaut. Un clic sur la notification ouvre la languette sur Claude. Codex a ses deux interrupteurs (fenêtre de moins d'un jour, activée par défaut ; fenêtre plus longue, désactivée), avec le même seuil ; un clic ouvre ChatGPT. Ses limites n'étant connues qu'à l'usage de Codex, l'alerte part au premier relevé au-dessus du seuil.
 - **Barre de menus** : « 5 h 49 % | 7 j 27 % », précédé de la photo et de « Artiste – Titre » pendant la lecture (désactivable), et menu pour afficher ou masquer la languette, actualiser, ouvrir les réglages ou quitter.
 - **Langue** : français ou anglais. Réglages > Général > « Langue / Language » : « Système » suit les langues préférées du Mac (la première des deux qui y figure, sinon le français), « Français » ou « English » l’imposent à Toolbar seule. Le choix s’applique au lancement : « Relancer maintenant » quitte l’app, qui se rouvre une fois ses notes enregistrées. Textes, menus, notifications et formats de date suivent la langue ; les dates gardent la région du Mac. Choix propre à chaque Mac (`AppleLanguages` dans les préférences de l’app), jamais synchronisé.
-- **Réglages** : langue, synchronisation, tâches, ouverture de session, transparence et couleur du verre, barre (forme, taille, disque, orange, bleu), alertes et notifications, rappels, presse-papiers, ville, musique, adresse de l'enceinte, radios favorites, Last.fm, chemin de `claude`, compte Google.
+- **Réglages** : langue, synchronisation, tâches, ouverture de session, transparence et couleur du verre, barre (forme, taille, éclat au repos, disque, orange, bleu), alertes et notifications, rappels, presse-papiers, ville, musique, adresse de l'enceinte, radios favorites, Last.fm, chemin de `claude`, compte Google.
 
 L'anneau de Claude est la part utilisée de la limite de 5 heures : vert, ambre dès 70 %, rouge dès 90 %. Celui de ChatGPT, la fenêtre Codex la plus courte (5 heures, ou 7 jours si le forfait n'a que celle-là) ; « — » si elle s'est réinitialisée depuis le dernier usage de Codex. Dans le volet, le pourcentage d'un modèle est sa part des tokens entrée + sortie de la période, pas une limite. « ! » sous une pastille signale une action à faire, décrite dans le volet.
 
@@ -72,7 +73,7 @@ Les tests du presse-papiers utilisent un presse-papiers nommé, propre à chaque
 
 Six vérifications sont ignorées par défaut et s'activent par une variable d'environnement placée devant la commande :
 
-- `TEST_RUNNER_PANEL_SNAPSHOT_DIR=<dossier>` : états de la languette en PNG, avec des données fictives. Le verre natif, composé par macOS, n'y figure pas : un flou de repli le remplace. Avec `TEST_RUNNER_PANEL_SNAPSHOT_LANGUAGE=en` en plus, les captures sont en anglais, avec les textes de l'app compilée en Debug ; à lancer seul (`-only-testing:'ToolbarTests/renderTab(scenario:variant:)'`) ;
+- `TEST_RUNNER_PANEL_SNAPSHOT_DIR=<dossier>` : états de la languette en PNG, avec des données fictives. Le verre natif, composé par macOS, n'y figure pas : un flou de repli le remplace. `planche-…@1x.png` et `@2x.png` montrent les trois éclats de la barre et l'alerte à taille réelle, sur quatre fonds. Avec `TEST_RUNNER_PANEL_SNAPSHOT_LANGUAGE=en` en plus, les captures sont en anglais, avec les textes de l'app compilée en Debug ; à lancer seul (`-only-testing:'ToolbarTests/renderTab(scenario:variant:)'`) ;
 - `TEST_RUNNER_SHOWCASE_DIR=<dossier>` : images de la page GitHub, avec des données fictives. `scripts/showcase.sh` (ffmpeg requis) les rend, assemble `barre.gif`, retire les métadonnées et remplace celles de `docs/images`, sauf `barre-de-menus.png`. À lancer seul (`-only-testing`, voir le script) : le fuseau horaire du processus est changé pour qu'il y soit toujours 10:25 ;
 - `TEST_RUNNER_EDGE_WINDOW_CHECK=1` : vraies fenêtres de la barre, affichées moins d'une seconde ; macOS doit envoyer le pointeur à la bande et à la forme, et à rien d'autre. Aucun clic ;
 - `TEST_RUNNER_TOKEN_LOG_ROOT=<dossier>` : compteurs et durées de lecture sur un dossier de logs ;
@@ -159,7 +160,7 @@ Désactivée par défaut. Réglages > Synchronisation : phrase secrète tapée d
 | --- | --- |
 | Notes, liste de tâches Toolbar | Langue, sortie audio choisie, sortie exclusive, volume du Mac, adresse de l'enceinte |
 | Radios favorites, badge musique, interrupteurs Last.fm | Ouverture de session |
-| Transparence et couleur du verre, barre (forme, taille, disque, orange, bleu et délai), ville météo | Autorisation de notifier, réunions ignorées |
+| Transparence et couleur du verre, barre (forme, taille, éclat, disque, orange, bleu et délai), ville météo | Autorisation de notifier, réunions ignorées |
 | Seuils et interrupteurs des alertes (Claude et Codex), rappels de réunion | Historique du presse-papiers, conservation et pause |
 | Apps exclues du presse-papiers | File d'envoi Last.fm, étagère et son réglage |
 | Connexion Google (ID client, secret, jeton) | Accès à Rappels, liste Rappels et source des tâches |

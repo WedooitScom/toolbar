@@ -40,7 +40,7 @@ final class EdgeBarModel {
 
     var layout: BarLayout {
         let state = state
-        return BarLayout(shape: settings.shape, size: settings.size, alertItem: state.alert?.item, hasDisc: state.hasDisc)
+        return BarLayout(shape: settings.shape, size: settings.size, glow: settings.glow, alertItem: state.alert?.item, hasDisc: state.hasDisc)
     }
 
     var accessibilityLabel: String {
