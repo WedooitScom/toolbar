@@ -134,7 +134,7 @@ final class SyncLastFMStore: LastFMStore, @unchecked Sendable {
 
     @Test func machineSettingsStayLocal() {
         let keys = Set(SyncedSettings.defaultsKeys)
-        for local in ["musicOutput", "musicExclusive", "macVolume", "kefHost", "isTabVisible", ClipboardStore.persistKey,
+        for local in ["musicOutput", "musicExclusive", "macVolume", "kefHost", MusicModel.speakerSeenKey, "isTabVisible", ClipboardStore.persistKey,
                       ClipboardStore.pausedKey, ShelfStore.removesAfterDropKey, "reminder.done", EdgeBarModel.dismissedKey, "claudePath", SyncEngine.enabledKey, AppLanguage.key] {
             #expect(!keys.contains(local), "\(local)")
         }

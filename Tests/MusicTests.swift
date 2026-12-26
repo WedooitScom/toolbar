@@ -233,12 +233,11 @@ struct MusicModelTests {
 
     private final class Clock { var now = t0 }
 
-    private func model(lastfm: LastFMModel? = nil, speakerState: String = "playing", clock: Clock = Clock(),
+    private func model(lastfm: LastFMModel? = nil, speakerState: String = "playing", clock: Clock = Clock(), defaults: MemoryDefaults = MemoryDefaults(),
                        send: @escaping HTTPSend = { request in reply("{}", request) }) -> MusicModel {
         let speaker = SpeakerModel(delays: .init(tab: .seconds(60), drawer: .seconds(60), settle: .milliseconds(1))) { [posts] in
             KefClient(host: "enceinte.test", send: FakeSpeaker.send(state: speakerState, onPost: posts.add))
         }
-        let defaults = MemoryDefaults()
         return MusicModel(favorites: RadioFavorites(defaults: defaults), speaker: speaker, player: player,
                           lastfm: lastfm ?? LastFMTests.model(credentials: nil), defaults: defaults, send: send,
                           tick: .seconds(60), clock: { clock.now })
@@ -289,18 +288,47 @@ struct MusicModelTests {
 
     /// Disque de la barre : 15 s si l'enceinte joue, 60 s sinon, combiné au plus court avec Last.fm.
     @Test func discFollowsTheSpeakerMoreClosely() async throws {
-        let model = model()
+        let defaults = MemoryDefaults()
+        defaults.set("enceinte.test", forKey: KefClient.hostKey)
+        let model = model(defaults: defaults)
         model.showsDisc = true
         #expect(model.speaker.backgroundInterval(nil) == .seconds(60))
         for _ in 0..<100 where model.speaker.tracked == nil { try await Task.sleep(for: .milliseconds(10)) }
         #expect(model.speaker.backgroundInterval(model.speaker.tracked) == .seconds(15))
         #expect(model.active?.station == "Radio Test")
-        let sending = self.model(lastfm: LastFMTests.model())
+        let sending = self.model(lastfm: LastFMTests.model(), defaults: defaults)
         #expect(sending.speaker.backgroundInterval(nil) == .seconds(300))
         sending.showsDisc = true
         #expect(sending.speaker.backgroundInterval(nil) == .seconds(60))
         model.showsDisc = false
         #expect(model.speaker.backgroundInterval(nil) == nil)
+        #expect(posts.all.isEmpty)
+    }
+
+    /// Sans enceinte connue, le disque n'interroge pas l'adresse par défaut.
+    @Test func discIgnoresASpeakerNeverUsedHere() async throws {
+        let defaults = MemoryDefaults()
+        let never = model(defaults: defaults)
+        never.showsDisc = true
+        #expect(never.speaker.backgroundInterval(nil) == nil)
+        try await Task.sleep(for: .milliseconds(80))
+        #expect(never.speaker.tracked == nil && defaults.object(forKey: MusicModel.speakerSeenKey) == nil)
+        // Adresse vide ou faite d'espaces : comme absente.
+        defaults.set("  ", forKey: KefClient.hostKey)
+        #expect(never.speaker.backgroundInterval(nil) == nil)
+        defaults.set("enceinte.test", forKey: KefClient.hostKey)
+        #expect(never.speaker.backgroundInterval(nil) == .seconds(60))
+        defaults.removeObject(forKey: KefClient.hostKey)
+        #expect(never.speaker.backgroundInterval(nil) == nil)
+        // Languette ouverte : l'enceinte répond, le suivi continue ensuite repliée, même après une relance.
+        never.speaker.setVisibility(.tab)
+        try await wait { never.speaker.tracked != nil }
+        #expect(defaults.object(forKey: MusicModel.speakerSeenKey) as? Bool == true)
+        never.speaker.setVisibility(.hidden)
+        #expect(never.speaker.backgroundInterval(nil) == .seconds(60))
+        let relaunched = model(defaults: defaults)
+        relaunched.showsDisc = true
+        #expect(relaunched.speaker.backgroundInterval(nil) == .seconds(60))
         #expect(posts.all.isEmpty)
     }
 

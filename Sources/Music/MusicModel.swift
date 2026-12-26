@@ -29,6 +29,8 @@ final class MusicModel {
     private static let outputKey = "musicOutput"
     static let exclusiveKey = "musicExclusive"
     static let badgeKey = "musicBadge"
+    /// Une enceinte a déjà répondu sur ce Mac. Propre à chaque Mac.
+    static let speakerSeenKey = "kefSeen"
 
     let favorites: RadioFavorites
     let speaker: SpeakerModel
@@ -78,7 +80,7 @@ final class MusicModel {
         images.countLimit = 40
         player.onChange = { [weak self] in self?.playbackChanged() }
         player.onText = { [weak self] in self?.streamTextChanged($0) }
-        speaker.onRead = { [weak self] in self?.playbackChanged() }
+        speaker.onRead = { [weak self] in self?.speakerRead() }
         speaker.backgroundInterval = { [weak self] in self?.speakerInterval($0) }
         lastfm.onChange = { [weak self] in self?.speaker.restartPolling() }
         speaker.restartPolling()
@@ -88,11 +90,24 @@ final class MusicModel {
     var active: Listening? { mac.isPlaying ? mac : kef.isPlaying ? kef : nil }
     var shown: Listening { output == .mac ? mac : kef }
 
-    /// Languette repliée, le plus court de deux besoins. Disque de la barre : 15 s si l'enceinte joue, 60 s sinon.
+    private func speakerRead() {
+        if speaker.tracked != nil, !hasSeenSpeaker { defaults.set(true, forKey: Self.speakerSeenKey) }
+        playbackChanged()
+    }
+
+    private var hasSeenSpeaker: Bool { defaults.object(forKey: Self.speakerSeenKey) as? Bool ?? false }
+
+    /// Adresse saisie ou enceinte déjà vue. Sinon le disque n'interroge pas l'adresse par défaut : sur un Mac sans enceinte,
+    /// macOS demanderait l'accès au réseau local pour rien.
+    private var usesSpeaker: Bool {
+        hasSeenSpeaker || !(defaults.string(forKey: KefClient.hostKey) ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Languette repliée, le plus court de deux besoins. Disque de la barre, si une enceinte est utilisée ici : 15 s si elle joue, 60 s sinon.
     /// Last.fm : 15 s si elle joue et que ses écoutes sont envoyées, beaucoup plus rarement sinon.
     private func speakerInterval(_ status: KefStatus?) -> Duration? {
         let isPlaying = status?.nowPlaying.playback == .playing
-        let disc: Duration? = showsDisc ? .seconds(isPlaying ? 15 : 60) : nil
+        let disc: Duration? = showsDisc && usesSpeaker ? .seconds(isPlaying ? 15 : 60) : nil
         let other: Duration? = if lastfm.sends(.kef) { .seconds(isPlaying ? 15 : 300) } else { isPlaying && showsBadge ? .seconds(120) : nil }
         return [disc, other].compactMap(\.self).min()
     }
