@@ -23,6 +23,15 @@ enum ReminderPlan {
         event.id.map { "\($0)|\(Int(event.start.timeIntervalSince1970))" }
     }
 
+    static func videoOnly(in defaults: UserDefaults) -> Bool { defaults.object(forKey: videoOnlyKey) as? Bool ?? false }
+
+    /// Les clés des événements commencés il y a plus d'un jour ne servent plus.
+    static func recent(_ keys: Set<String>, now: Date) -> Set<String> {
+        keys.filter { key in
+            key.split(separator: "|").last.flatMap { Double($0) }.map { now.timeIntervalSince1970 - $0 < 86_400 } ?? false
+        }
+    }
+
     /// Instant du rappel de chaque événement éligible, du plus proche au plus lointain.
     static func schedule(_ events: [AgendaEvent], lead: TimeInterval, videoOnly: Bool, done: Set<String>) -> [(fire: Date, reminder: MeetingReminder)] {
         events.compactMap { event in
@@ -62,7 +71,7 @@ final class MeetingReminders {
         let value = defaults.object(forKey: ReminderPlan.leadKey) as? Int ?? ReminderPlan.defaultLead
         return ReminderPlan.leads.contains(value) ? value : ReminderPlan.defaultLead
     }
-    var videoOnly: Bool { defaults.object(forKey: ReminderPlan.videoOnlyKey) as? Bool ?? false }
+    var videoOnly: Bool { ReminderPlan.videoOnly(in: defaults) }
 
     /// Rappels déjà montrés, conservés pour ne jamais rappeler deux fois le même événement.
     var done: Set<String> { Set(defaults.stringArray(forKey: Self.doneKey) ?? []) }
@@ -137,10 +146,6 @@ final class MeetingReminders {
     }
 
     private func markDone(_ key: String, now: Date) {
-        // Les clés des événements commencés il y a plus d'un jour ne servent plus.
-        let kept = done.filter { key in
-            key.split(separator: "|").last.flatMap { Double($0) }.map { now.timeIntervalSince1970 - $0 < 86_400 } ?? false
-        }
-        defaults.set(Array(kept.union([key])).sorted(), forKey: Self.doneKey)
+        defaults.set(ReminderPlan.recent(done, now: now).union([key]).sorted(), forKey: Self.doneKey)
     }
 }

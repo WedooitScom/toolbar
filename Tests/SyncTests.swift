@@ -134,13 +134,13 @@ final class SyncLastFMStore: LastFMStore, @unchecked Sendable {
 
     @Test func machineSettingsStayLocal() {
         let keys = Set(SyncedSettings.defaultsKeys)
-        for local in ["musicOutput", "musicExclusive", "macVolume", "kefHost", "isTabVisible", ClipboardStore.persistKey,
-                      ClipboardStore.pausedKey, ShelfStore.removesAfterDropKey, "reminder.done", "claudePath", SyncEngine.enabledKey, AppLanguage.key] {
+        for local in ["musicOutput", "musicExclusive", "macVolume", "kefHost", MusicModel.speakerSeenKey, "isTabVisible", ClipboardStore.persistKey,
+                      ClipboardStore.pausedKey, ShelfStore.removesAfterDropKey, "reminder.done", EdgeBarModel.dismissedKey, "claudePath", SyncEngine.enabledKey, AppLanguage.key] {
             #expect(!keys.contains(local), "\(local)")
         }
         #expect(keys.isSuperset(of: [RadioFavorites.key, GlassAppearance.tintKey, GlassAppearance.transparencyKey, AppModel.weatherPlaceKey,
                                      LimitAlerts.thresholdKey, LimitAlerts.Kind.codexSession.enabledKey, LimitAlerts.Kind.codexWeek.enabledKey,
-                                     ReminderPlan.leadKey, ClipboardStore.excludedKey, MusicModel.badgeKey]))
+                                     ReminderPlan.leadKey, ClipboardStore.excludedKey, MusicModel.badgeKey] + BarSettings.keys))
     }
 
     @Test func firstKefClaimOwnsTheScrobble() {

@@ -15,6 +15,8 @@ struct Listening: Equatable {
     var track: Track?
     var details: TrackDetails?
     var image: NSImage?
+    /// Pochette, pour le disque de la barre.
+    var cover: NSImage?
 
     /// Orthographe du catalogue si le morceau y a été retrouvé, sinon celle de la source.
     var title: String? { track.map { details?.title ?? $0.title } }
@@ -27,6 +29,8 @@ final class MusicModel {
     private static let outputKey = "musicOutput"
     static let exclusiveKey = "musicExclusive"
     static let badgeKey = "musicBadge"
+    /// Une enceinte a déjà répondu sur ce Mac. Propre à chaque Mac.
+    static let speakerSeenKey = "kefSeen"
 
     let favorites: RadioFavorites
     let speaker: SpeakerModel
@@ -41,6 +45,8 @@ final class MusicModel {
     /// Lancer une sortie arrête l'autre.
     var isExclusive: Bool { didSet { defaults.set(isExclusive, forKey: Self.exclusiveKey) } }
     var showsBadge: Bool { didSet { defaults.set(showsBadge, forKey: Self.badgeKey); speaker.restartPolling() } }
+    /// Disque de la barre à l'écran : l'enceinte est alors suivie de plus près.
+    @ObservationIgnored var showsDisc = false { didSet { if showsDisc != oldValue { speaker.restartPolling() } } }
     private(set) var mac = Listening() { didSet { if mac != oldValue { onMacChange() } } }
     private(set) var kef = Listening()
     private(set) var macStation: RadioStation?
@@ -74,7 +80,7 @@ final class MusicModel {
         images.countLimit = 40
         player.onChange = { [weak self] in self?.playbackChanged() }
         player.onText = { [weak self] in self?.streamTextChanged($0) }
-        speaker.onRead = { [weak self] in self?.playbackChanged() }
+        speaker.onRead = { [weak self] in self?.speakerRead() }
         speaker.backgroundInterval = { [weak self] in self?.speakerInterval($0) }
         lastfm.onChange = { [weak self] in self?.speaker.restartPolling() }
         speaker.restartPolling()
@@ -84,11 +90,26 @@ final class MusicModel {
     var active: Listening? { mac.isPlaying ? mac : kef.isPlaying ? kef : nil }
     var shown: Listening { output == .mac ? mac : kef }
 
-    /// Languette repliée : 15 s si l'enceinte joue et que ses écoutes sont envoyées, beaucoup plus rarement sinon.
+    private func speakerRead() {
+        if speaker.tracked != nil, !hasSeenSpeaker { defaults.set(true, forKey: Self.speakerSeenKey) }
+        playbackChanged()
+    }
+
+    private var hasSeenSpeaker: Bool { defaults.object(forKey: Self.speakerSeenKey) as? Bool ?? false }
+
+    /// Adresse saisie ou enceinte déjà vue. Sinon le disque n'interroge pas l'adresse par défaut : sur un Mac sans enceinte,
+    /// macOS demanderait l'accès au réseau local pour rien.
+    private var usesSpeaker: Bool {
+        hasSeenSpeaker || !(defaults.string(forKey: KefClient.hostKey) ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Languette repliée, le plus court de deux besoins. Disque de la barre, si une enceinte est utilisée ici : 15 s si elle joue, 60 s sinon.
+    /// Last.fm : 15 s si elle joue et que ses écoutes sont envoyées, beaucoup plus rarement sinon.
     private func speakerInterval(_ status: KefStatus?) -> Duration? {
         let isPlaying = status?.nowPlaying.playback == .playing
-        if lastfm.sends(.kef) { return isPlaying ? .seconds(15) : .seconds(300) }
-        return isPlaying && showsBadge ? .seconds(120) : nil
+        let disc: Duration? = showsDisc && usesSpeaker ? .seconds(isPlaying ? 15 : 60) : nil
+        let other: Duration? = if lastfm.sends(.kef) { .seconds(isPlaying ? 15 : 300) } else { isPlaying && showsBadge ? .seconds(120) : nil }
+        return [disc, other].compactMap(\.self).min()
     }
 
     // MARK: - Commandes
@@ -217,7 +238,7 @@ final class MusicModel {
         } else if listening.track != track {
             lookups[output]?.cancel()
             lookups[output] = nil
-            (listening.track, listening.details, listening.image) = (track, nil, nil)
+            (listening.track, listening.details, listening.image, listening.cover) = (track, nil, nil, nil)
             if let track { startLookup(track, output) }
         }
         set(listening, output)
@@ -252,12 +273,19 @@ final class MusicModel {
             guard !Task.isCancelled, let details else { return }
             if knownDetails.count > 300 { knownDetails = [:] }
             knownDetails[track.key] = details
-            let image = await image(details.artistImage ?? details.cover)
+            let address = details.artistImage ?? details.cover
+            let image = await image(address)
             guard !Task.isCancelled else { return }
             var listening = output == .mac ? mac : kef
             (listening.details, listening.image) = (details, image)
+            if details.cover == address { listening.cover = image }
             set(listening, output)
             setNeedsUpdate()
+            // La pochette arrive après, sans retarder le titre ni la photo ; un morceau suivant annule cette tâche.
+            guard details.cover != address, let cover = await self.image(details.cover), !Task.isCancelled else { return }
+            listening = output == .mac ? mac : kef
+            listening.cover = cover
+            set(listening, output)
         }
     }
 

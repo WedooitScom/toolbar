@@ -92,6 +92,13 @@ private func sampleMusic(_ scenario: String = "") -> MusicModel {
         return true
     }
     let photo = NSBitmapImageRep(data: drawing.tiffRepresentation!)!.representation(using: .png, properties: [:])!
+    let sleeve = NSImage(size: NSSize(width: 250, height: 250), flipped: false) { rect in
+        NSGradient(starting: .systemYellow, ending: .systemRed)?.draw(in: rect, angle: 45)
+        NSColor.systemBlue.setFill()
+        NSBezierPath(rect: NSRect(x: 0, y: 0, width: 250, height: 90)).fill()
+        return true
+    }
+    let cover = NSBitmapImageRep(data: sleeve.tiffRepresentation!)!.representation(using: .png, properties: [:])!
     let start = Int(Date.now.timeIntervalSince1970) - 30
     let music = MusicModel(favorites: RadioFavorites(defaults: defaults), speaker: speaker, player: SilentPlayer(),
                            lastfm: LastFMTests.model(credentials: nil), defaults: defaults) { request in
@@ -99,10 +106,10 @@ private func sampleMusic(_ scenario: String = "") -> MusicModel {
         case "core-search.radioplayer.cloud" where scenario != "mac-sans-titre":
             Data(#"{"results":{"previous":[],"now":{"song":true,"artistName":"Les Exemples","name":"Chanson fictive","startTime":"\#(start)","stopTime":"\#(start + 245)"}}}"#.utf8)
         case "api.deezer.com" where request.url!.path() == "/search/track" && scenario != "mac-initiales":
-            Data(#"{"data":[{"title":"Chanson fictive","duration":245,"artist":{"name":"Les Exemples","picture_medium":"https://cdn-images.dzcdn.net/a/b.jpg"},"album":{"title":"Album fictif"}}]}"#.utf8)
+            Data(#"{"data":[{"title":"Chanson fictive","duration":245,"artist":{"name":"Les Exemples","picture_medium":"https://cdn-images.dzcdn.net/a/b.jpg"},"album":{"title":"Album fictif","cover_medium":"https://cdn-images.dzcdn.net/pochette.jpg"}}]}"#.utf8)
         case "itunes.apple.com" where scenario != "mac-initiales":
             Data(#"{"results":[{"artistName":"Les Exemples","trackName":"Chanson fictive","releaseDate":"1986-01-01"}]}"#.utf8)
-        case "cdn-images.dzcdn.net": photo
+        case "cdn-images.dzcdn.net": request.url!.path() == "/pochette.jpg" ? cover : photo
         default: Data("{}".utf8)
         }
         return (body, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
@@ -297,6 +304,96 @@ func renderTab(scenario: String, variant: String) async throws {
     try png.write(to: URL(filePath: outputFolder!).appending(path: "verre-absent-\(variant)-\(scenario)\(snapshotLanguage.map { "-\($0)" } ?? "").png"))
 }
 
+/// Un état de la languette repliée. `limit` à 100 : le nombre le plus large.
+struct BarCase: Sendable, CustomTestStringConvertible {
+    enum Alert: String, CaseIterable, Sendable { case normal, limite, reunion, cent }
+    var shape = BarShape.wave
+    var size = BarSize.medium
+    var alert = Alert.normal
+    var hasDisc = false
+    var backdrop = "clair"
+
+    var testDescription: String {
+        let names: [BarShape: String] = [.wave: "vague", .tab: "languette", .line: "trait"], sizes: [BarSize: String] = [.small: "petite", .medium: "moyenne", .large: "grande"]
+        return [names[shape]!, sizes[size]!, alert.rawValue, hasDisc ? "disque" : "sans-disque", backdrop].joined(separator: "-")
+    }
+
+    static let all: [Self] = {
+        let alerts: [Alert] = [.normal, .limite, .reunion]
+        var cases: [Self] = []
+        for backdrop in ["clair", "sombre"] {
+            for shape in BarShape.allCases { for hasDisc in [false, true] { for alert in alerts { cases.append(Self(shape: shape, alert: alert, hasDisc: hasDisc, backdrop: backdrop)) } } }
+        }
+        for size in [BarSize.small, .large] { for hasDisc in [false, true] { for alert in alerts { cases.append(Self(size: size, alert: alert, hasDisc: hasDisc)) } } }
+        for shape in [BarShape.wave, .tab] { for hasDisc in [false, true] { cases.append(Self(shape: shape, alert: .cent, hasDisc: hasDisc)) } }
+        return cases
+    }()
+}
+
+/// Bord droit de la fenêtre de rendu, à l'échelle 3.
+@MainActor
+private func barPicture(_ bar: BarCase, music: MusicModel) throws -> NSBitmapImageRep {
+    let defaults = MemoryDefaults()
+    defaults.set(bar.shape.rawValue, forKey: BarSettings.shapeKey)
+    defaults.set(bar.size.rawValue, forKey: BarSettings.sizeKey)
+    let now = Date.now
+    let model = TabModel(bar: EdgeBarModel(defaults: defaults) { now })
+    model.bar.isMusicPlaying = { bar.hasDisc }
+    if bar.alert == .limite || bar.alert == .cent {
+        model.bar.update(limits: SubscriptionLimits(session: .init(used: bar.alert == .cent ? 100 : 82, resetsAt: now.addingTimeInterval(3600)), readAt: now))
+    }
+    if bar.alert == .reunion {
+        model.bar.update(events: [AgendaEvent(title: "Point fictif", start: now.addingTimeInterval(700), end: now.addingTimeInterval(2500), isAllDay: false, id: "a")])
+    }
+    let window = window(model, music: music, backdrop: bar.backdrop, material: .blur, appearance: GlassAppearance())
+    let view = try #require(window.contentView)
+    let area = CGRect(x: 354 - 90, y: 380 - 130, width: 90, height: 260), scale = 3
+    let bitmap = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(area.width) * scale, pixelsHigh: Int(area.height) * scale, bitsPerSample: 8,
+                                               samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+    bitmap.size = area.size
+    view.cacheDisplay(in: area, to: bitmap)
+    model.bar.stop()
+    return bitmap
+}
+
+@MainActor
+@Test(.enabled(if: outputFolder != nil), arguments: BarCase.all)
+func renderBar(bar: BarCase) async throws {
+    let music = sampleMusic("mac")
+    try await Task.sleep(for: .milliseconds(200))
+    let png = try #require(try barPicture(bar, music: music).representation(using: .png, properties: [:]))
+    try png.write(to: URL(filePath: outputFolder!).appending(path: "bord-\(bar.testDescription).png"))
+}
+
+/// Toutes les captures de la barre sur une planche.
+@MainActor
+@Test(.enabled(if: outputFolder != nil))
+func renderBarSheet() async throws {
+    let music = sampleMusic("mac")
+    try await Task.sleep(for: .milliseconds(200))
+    let columns = 12, cell = CGSize(width: 100, height: 290)
+    let rows = (BarCase.all.count + columns - 1) / columns
+    let size = CGSize(width: cell.width * CGFloat(columns), height: cell.height * CGFloat(rows))
+    let sheet = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width) * 2, pixelsHigh: Int(size.height) * 2, bitsPerSample: 8,
+                                              samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+    sheet.size = size
+    let pictures = try BarCase.all.map { try barPicture($0, music: music) }
+    NSGraphicsContext.saveGraphicsState()
+    defer { NSGraphicsContext.restoreGraphicsState() }
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: sheet)
+    NSColor(white: 0.55, alpha: 1).setFill()
+    CGRect(origin: .zero, size: size).fill()
+    for (index, bar) in BarCase.all.enumerated() {
+        let origin = CGPoint(x: CGFloat(index % columns) * cell.width + 5, y: size.height - CGFloat(index / columns + 1) * cell.height + 5)
+        pictures[index].draw(in: CGRect(origin: origin, size: pictures[index].size))
+        let label = bar.testDescription.replacingOccurrences(of: "-\(bar.backdrop)", with: "").replacingOccurrences(of: "sans-disque", with: "sans")
+        (label as NSString).draw(in: CGRect(x: origin.x, y: origin.y + 261, width: 92, height: 22),
+                                 withAttributes: [.font: NSFont.systemFont(ofSize: 8), .foregroundColor: NSColor.black])
+    }
+    let png = try #require(sheet.representation(using: .png, properties: [:]))
+    try png.write(to: URL(filePath: outputFolder!).appending(path: "bord-planche.png"))
+}
+
 /// Badge de la barre de menus, agrandi trois fois.
 @MainActor
 @Test(.enabled(if: outputFolder != nil), arguments: ["mac", "mac-sans-titre", "mac-arret"])
@@ -364,7 +461,7 @@ func renderBadge(scenario: String) async throws {
         try #require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                         windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
     }
-    let outline = model.outline
+    let outline = model.outline.tab
     // La seule ligne est en bas du volet.
     let bottom = 380 + outline.drawerOffset + outline.drawerHeight / 2
     let row = CGPoint(x: 354 - Theme.tabWidth - Theme.drawerWidth / 2, y: 760 - (bottom - 32))

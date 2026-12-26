@@ -18,7 +18,7 @@ Claude and ChatGPT limits · Gmail · Calendar · Weather · Web radio and KEF s
 
 ## The idea
 
-A native, unobtrusive macOS app that lives on the right edge of the screen. Hover it and it slides out. Move away and it tucks itself back in. No window to manage, no stolen focus, and next to no CPU at rest.
+A native, unobtrusive macOS app that lives on the right edge of the screen. At rest it is a thin line of light: white most of the time, orange when your Claude limit is near, blue before a meeting, with a small spinning record while music plays. Hover it and it slides out. Move away and it tucks itself back in. No window to manage, no stolen focus, and next to no CPU at rest.
 
 The menu bar always shows what matters most: the track that's playing and where your Claude limits stand.
 
@@ -38,6 +38,7 @@ The menu bar always shows what matters most: the track that's playing and where 
 | 🗂️ **Shelf** | Drag files onto the edge of the screen, then drag them out into another app, one or several at once. The shelf only keeps where the files are, never a copy, and stays on this Mac. |
 | 📝 **Notes** | Quick plain-text notes in the spirit of Tot, encrypted on disk. |
 | ✅ **Tasks** | Your Apple Reminders list, or a list of Toolbar's own. |
+| 💡 **Edge bar** | Three shapes (wave, tab, line only) and three sizes. It opens on the panel that matters: Claude, Calendar, or Music from the record. |
 | 🔄 **Sync** | Notes, tasks and settings shared between your Macs through iCloud Drive, end-to-end encrypted with a passphrase. |
 
 <p align="center">
@@ -81,7 +82,7 @@ The script builds the app, installs it in `/Applications` and launches it. Every
 
 ## Under the hood
 
-SwiftUI and AppKit, Swift 6 with strict concurrency, and no external dependencies. Non-activating `NSPanel`s, Liquid Glass with a fallback to classic materials, EventKit, CryptoKit, and more than 210 tests.
+SwiftUI and AppKit, Swift 6 with strict concurrency, and no external dependencies. Non-activating `NSPanel`s, Liquid Glass with a fallback to classic materials, EventKit, CryptoKit, and more than 270 tests.
 
 Architecture, data sources, stored files and sync details: [docs/TECHNIQUE.md](docs/TECHNIQUE.md) (in French).
 

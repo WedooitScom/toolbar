@@ -25,7 +25,7 @@ struct ReminderCard: View {
                 if let meeting = reminder.event.meeting {
                     Button {
                         open(meeting)
-                        model.endReminder(reminder.key)
+                        model.acknowledge(reminder)
                     } label: {
                         Label("Rejoindre", systemImage: "video.fill")
                             .font(.system(size: 14, weight: .semibold))
@@ -38,7 +38,7 @@ struct ReminderCard: View {
                     .linkHover()
                     .accessibilityLabel("Rejoindre la visio : \(title)")
                 }
-                DrawerButton(title: "Ignorer") { model.endReminder(reminder.key) }
+                DrawerButton(title: "Ignorer") { model.acknowledge(reminder) }
                     .accessibilityLabel("Ignorer le rappel")
             }
         }

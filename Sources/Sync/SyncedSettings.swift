@@ -15,7 +15,7 @@ struct SettingsDocument: Equatable, Codable, Sendable {
 /// Ce qui est partagé entre les Macs. Le reste est propre à chaque Mac.
 enum SyncedSettings {
     /// Préférences synchronisées. Restent locales : sortie audio, sortie exclusive, volume du Mac, adresse de l'enceinte,
-    /// chemin de `claude`, affichage de la languette, conservation et pause du presse-papiers, rappels déjà montrés,
+    /// chemin de `claude`, affichage de la languette, conservation et pause du presse-papiers, rappels déjà montrés, réunions ignorées,
     /// ouverture de session, autorisation de notifier, historique du presse-papiers, file d'envoi Last.fm.
     /// Les connexions Google et Last.fm sont synchronisées à part (`googleKey`, `lastfmKey`).
     @MainActor static var defaultsKeys: [String] { [
@@ -24,7 +24,7 @@ enum SyncedSettings {
         LimitAlerts.Kind.codexSession.enabledKey, LimitAlerts.Kind.codexWeek.enabledKey,
         ReminderPlan.enabledKey, ReminderPlan.leadKey, ReminderPlan.videoOnlyKey,
         ClipboardStore.excludedKey, MusicModel.badgeKey, "lastfmEnabled", "lastfmMac", "lastfmKef",
-    ] }
+    ] + BarSettings.keys }
     static let googleKey = "secret.google"
     static let lastfmKey = "secret.lastfm"
     static let claimPrefix = "state.kefClaim."

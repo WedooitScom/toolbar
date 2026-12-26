@@ -86,6 +86,8 @@ struct ReminderSection: View {
     @AppStorage(ReminderPlan.enabledKey) private var enabled = true
     @AppStorage(ReminderPlan.leadKey) private var lead = ReminderPlan.defaultLead
     @AppStorage(ReminderPlan.videoOnlyKey) private var videoOnly = false
+    /// La barre bleue suit le même choix d'événements, même rappels coupés.
+    @AppStorage(BarSettings.meetingKey) private var barShowsMeeting = true
 
     var body: some View {
         Section {
@@ -94,7 +96,7 @@ struct ReminderSection: View {
                 ForEach(ReminderPlan.leads, id: \.self) { Text("\($0) min avant").tag($0) }
             }
             .disabled(!enabled)
-            Toggle("Seulement les événements avec visio", isOn: $videoOnly).disabled(!enabled)
+            Toggle("Seulement les événements avec visio", isOn: $videoOnly).disabled(!enabled && !barShowsMeeting)
         } header: {
             Text("Rappel avant réunion")
         } footer: {

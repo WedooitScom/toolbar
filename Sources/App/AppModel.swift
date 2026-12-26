@@ -107,6 +107,7 @@ final class AppModel {
         reminders.onShow = { [weak self] reminder in self?.show(reminder) }
         reminders.onEnd = { [weak self] reminder in self?.tab.endReminder(reminder.key) }
         reminders.observeSystem()
+        tab.bar.observeSystem()
     }
 
     private func show(_ reminder: MeetingReminder) {
@@ -292,8 +293,12 @@ final class AppModel {
         guard start == lastGoogleRefresh else { return }
         (panel.mail, panel.agenda) = sections
         switch sections.1 {
-        case .loaded(let agenda): reminders.update(agenda.timed)
-        case .notConfigured, .disconnected, .expired: reminders.update([])
+        case .loaded(let agenda):
+            reminders.update(agenda.timed)
+            tab.bar.update(events: agenda.timed)
+        case .notConfigured, .disconnected, .expired:
+            reminders.update([])
+            tab.bar.update(events: [])
         // Échec passager : les rappels déjà connus restent valables.
         case .loading, .failed: break
         }
