@@ -594,6 +594,17 @@
         }
       }
     },
+    "Alertes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts"
+          }
+        }
+      }
+    },
     "Alertes de limite ChatGPT (Codex)": {
       "extractionState": "manual",
       "localizations": {
@@ -1419,6 +1430,17 @@
         }
       }
     },
+    "Comptes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accounts"
+          }
+        }
+      }
+    },
     "Conditions inconnues": {
       "extractionState": "manual",
       "localizations": {
@@ -1712,17 +1734,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Signed out on this Mac, but Google did not confirm the revocation. You can remove access from your Google account."
-          }
-        }
-      }
-    },
-    "Délai": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lead time"
           }
         }
       }
@@ -3355,6 +3366,17 @@
         }
       }
     },
+    "Ouvrir la languette": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the tab"
+          }
+        }
+      }
+    },
     "Ouvrir les réglages": {
       "extractionState": "manual",
       "localizations": {
@@ -3406,6 +3428,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Partly cloudy"
+          }
+        }
+      }
+    },
+    "Passer au bleu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn blue"
           }
         }
       }
@@ -3964,17 +3997,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Settings"
-          }
-        }
-      }
-    },
-    "Réglages de Toolbar": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toolbar Settings"
           }
         }
       }
@@ -4767,6 +4789,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Purple"
+          }
+        }
+      }
+    },
+    "Volets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panels"
           }
         }
       }

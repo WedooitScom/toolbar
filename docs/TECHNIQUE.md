@@ -34,7 +34,13 @@ Elle prévient aussi quand une limite Claude ou Codex approche, et se déploie s
 - **Alertes de limite** : une notification quand la limite 5 h atteint 80 % (seuil réglable), une seule fois par fenêtre, puis une à sa réinitialisation. 7 jours : même logique, désactivée par défaut. Un clic sur la notification ouvre la languette sur Claude. Codex a ses deux interrupteurs (fenêtre de moins d'un jour, activée par défaut ; fenêtre plus longue, désactivée), avec le même seuil ; un clic ouvre ChatGPT. Ses limites n'étant connues qu'à l'usage de Codex, l'alerte part au premier relevé au-dessus du seuil.
 - **Barre de menus** : « 5 h 49 % | 7 j 27 % », précédé de la photo et de « Artiste – Titre » pendant la lecture (désactivable), et menu pour afficher ou masquer la languette, actualiser, ouvrir les réglages ou quitter.
 - **Langue** : français ou anglais. Réglages > Général > « Langue / Language » : « Système » suit les langues préférées du Mac (la première des deux qui y figure, sinon le français), « Français » ou « English » l’imposent à Toolbar seule. Le choix s’applique au lancement : « Relancer maintenant » quitte l’app, qui se rouvre une fois ses notes enregistrées. Textes, menus, notifications et formats de date suivent la langue ; les dates gardent la région du Mac. Choix propre à chaque Mac (`AppleLanguages` dans les préférences de l’app), jamais synchronisé.
-- **Réglages** : langue, synchronisation, tâches, ouverture de session, transparence et couleur du verre, barre (forme, taille, éclat au repos, disque, orange, bleu), alertes et notifications, rappels, presse-papiers, ville, musique, adresse de l'enceinte, radios favorites, Last.fm, chemin de `claude`, compte Google.
+- **Réglages**, en six onglets ; l'engrenage et le menu rouvrent le dernier affiché :
+  - Général : ouverture de session, langue, transparence et couleur du verre, chemin de `claude` ;
+  - Barre : forme, taille, éclat au repos, disque, orange, bleu et son avance (« Passer au bleu ») ;
+  - Alertes : limites Claude et Codex, notifications, rappel avant réunion (« Ouvrir la languette ») ;
+  - Volets : tâches, ville, presse-papiers, étagère ;
+  - Musique : barre de menus, sorties, adresse de l'enceinte, radios favorites, Last.fm ;
+  - Comptes : client et compte Google, synchronisation.
 
 L'anneau de Claude est la part utilisée de la limite de 5 heures : vert, ambre dès 70 %, rouge dès 90 %. Celui de ChatGPT, la fenêtre Codex la plus courte (5 heures, ou 7 jours si le forfait n'a que celle-là) ; « — » si elle s'est réinitialisée depuis le dernier usage de Codex. Dans le volet, le pourcentage d'un modèle est sa part des tokens entrée + sortie de la période, pas une limite. « ! » sous une pastille signale une action à faire, décrite dans le volet.
 
@@ -55,13 +61,13 @@ Pour installer l'app et pouvoir la lancer à l'ouverture de session :
 scripts/install.sh
 ```
 
-Le script compile en Release, remplace `/Applications/Toolbar.app` et relance l'app. Il refuse de remplacer une autre app du même nom. Réglages, favoris et Trousseau sont conservés. « Lancer à l'ouverture de session » se trouve dans Réglages, section Général ; l'option est désactivée au départ et doit être activée depuis la version installée.
+Le script compile en Release, remplace `/Applications/Toolbar.app` et relance l'app. Il refuse de remplacer une autre app du même nom. Réglages, favoris et Trousseau sont conservés. « Lancer à l'ouverture de session » se trouve dans Réglages > Général ; l'option est désactivée au départ et doit être activée depuis la version installée.
 
 Par défaut, l'app est signée ad hoc. Pour une signature stable, qui évite une demande d'accès au Trousseau à chaque recompilation, copiez `Config/Local.xcconfig.example` en `Config/Local.xcconfig` et indiquez votre certificat et votre équipe. Ce fichier n'est pas versionné.
 
 Pour Gmail et Calendrier, suivre [docs/GOOGLE_SETUP.md](GOOGLE_SETUP.md).
 
-Pour Last.fm : créer une clé sur <https://www.last.fm/api/account/create>, saisir la clé et le secret dans Réglages, cliquer sur « Enregistrer » puis « Se connecter », et autoriser l'app dans le navigateur.
+Pour Last.fm : créer une clé sur <https://www.last.fm/api/account/create>, saisir la clé et le secret dans Réglages > Musique, cliquer sur « Enregistrer » puis « Se connecter », et autoriser l'app dans le navigateur.
 
 ## Tests
 
@@ -71,9 +77,10 @@ xcodebuild -project Toolbar.xcodeproj -scheme Toolbar -destination 'platform=mac
 
 Les tests du presse-papiers utilisent un presse-papiers nommé, propre à chaque test : le presse-papiers général n'est ni lu ni modifié. Les notifications passent par un centre simulé : aucune n'est envoyée. Notes et synchronisation utilisent un dossier temporaire (à la place d'iCloud Drive) et un Trousseau en mémoire ; les tâches, un faux magasin Rappels : aucune demande d'accès.
 
-Six vérifications sont ignorées par défaut et s'activent par une variable d'environnement placée devant la commande :
+Sept vérifications sont ignorées par défaut et s'activent par une variable d'environnement placée devant la commande :
 
 - `TEST_RUNNER_PANEL_SNAPSHOT_DIR=<dossier>` : états de la languette en PNG, avec des données fictives. Le verre natif, composé par macOS, n'y figure pas : un flou de repli le remplace. `planche-…@1x.png` et `@2x.png` montrent les trois éclats de la barre et l'alerte à taille réelle, sur quatre fonds. Avec `TEST_RUNNER_PANEL_SNAPSHOT_LANGUAGE=en` en plus, les captures sont en anglais, avec les textes de l'app compilée en Debug ; à lancer seul (`-only-testing:'ToolbarTests/renderTab(scenario:variant:)'`) ;
+- `TEST_RUNNER_SETTINGS_SNAPSHOT_DIR=<dossier>` : chaque onglet des réglages en PNG, avec des données fictives, à la taille d'ouverture puis en entier ; en anglais avec la même variable de langue, à lancer seul (`-only-testing:ToolbarTests/SettingsTests`) ;
 - `TEST_RUNNER_SHOWCASE_DIR=<dossier>` : images de la page GitHub, avec des données fictives. `scripts/showcase.sh` (ffmpeg requis) les rend, assemble `barre.gif`, retire les métadonnées et remplace celles de `docs/images`, sauf `barre-de-menus.png`. À lancer seul (`-only-testing`, voir le script) : le fuseau horaire du processus est changé pour qu'il y soit toujours 10:25 ;
 - `TEST_RUNNER_EDGE_WINDOW_CHECK=1` : vraies fenêtres de la barre, affichées moins d'une seconde ; macOS doit envoyer le pointeur à la bande et à la forme, et à rien d'autre. Aucun clic ;
 - `TEST_RUNNER_TOKEN_LOG_ROOT=<dossier>` : compteurs et durées de lecture sur un dossier de logs ;
@@ -134,7 +141,7 @@ Six vérifications sont ignorées par défaut et s'activent par une variable d'e
 
 - `~/Library/Application Support/com.nicolasdeloyer.toolbar/token-cache.json` : compteurs, modèles, horodatages et empreintes d'identifiants. Aucun contenu de conversation ni nom de projet. Le fichier peut être supprimé sans risque.
 - `~/Library/Caches/com.nicolasdeloyer.toolbar/claude-usage` : dossier vide, d'où `claude` est lancé.
-- Préférences de l'app : langue (`AppleLanguages`, absente pour « Système »), apparence, ville, adresse de l'enceinte, radios favorites, musique, interrupteurs Last.fm.
+- Préférences de l'app : langue (`AppleLanguages`, absente pour « Système »), apparence, ville, adresse de l'enceinte, radios favorites, musique, interrupteurs Last.fm, dernier onglet des réglages (`settingsTab`).
 - `~/Library/Application Support/com.nicolasdeloyer.toolbar/lastfm-queue.json` : écoutes pas encore acceptées par Last.fm. Le fichier n'existe que si la file n'est pas vide.
 - Préférences : réglages des alertes et des rappels, fenêtre de la dernière alerte de limite, clés « identifiant|début » des rappels montrés et des réunions ignorées ou rejointes (`bar.dismissed`) depuis un jour, apps exclues du presse-papiers.
 - `~/Library/Application Support/com.nicolasdeloyer.toolbar/shelf.json` : chemins et dates de dépôt des éléments de l'étagère, jamais leur contenu, 0600. Le fichier n'existe que si l'étagère n'est pas vide. Préférences : « Retirer après dépôt » (`shelf.removeAfterDrop`).
@@ -147,7 +154,7 @@ Six vérifications sont ignorées par défaut et s'activent par une variable d'e
 
 ## Synchronisation entre Macs
 
-Désactivée par défaut. Réglages > Synchronisation : phrase secrète tapée deux fois, 12 caractères au moins. **Perdue, elle rend les fichiers synchronisés illisibles : aucune récupération.**
+Désactivée par défaut. Réglages > Comptes > Synchronisation : phrase secrète tapée deux fois, 12 caractères au moins. **Perdue, elle rend les fichiers synchronisés illisibles : aucune récupération.**
 
 - Fichiers : `~/Library/Mobile Documents/com~apple~CloudDocs/Toolbar/notes.toolbar` (notes et tâches Toolbar) et `settings.toolbar` (réglages et connexions). En-tête « TBSY », version, itérations et sel de 16 octets, puis AES-GCM avec l'en-tête authentifié. Clé : PBKDF2-HMAC-SHA256, 600 000 itérations.
 - Mauvaise phrase, fichier abîmé ou écrit par une version plus récente : message, rien n'est remplacé.
@@ -164,7 +171,7 @@ Désactivée par défaut. Réglages > Synchronisation : phrase secrète tapée d
 | Seuils et interrupteurs des alertes (Claude et Codex), rappels de réunion | Historique du presse-papiers, conservation et pause |
 | Apps exclues du presse-papiers | File d'envoi Last.fm, étagère et son réglage |
 | Connexion Google (ID client, secret, jeton) | Accès à Rappels, liste Rappels et source des tâches |
-| Connexion Last.fm (clé, secret, session) | Chemin de `claude`, affichage de la languette |
+| Connexion Last.fm (clé, secret, session) | Chemin de `claude`, affichage de la languette, dernier onglet des réglages |
 
 Les connexions reçues sont rangées dans le Trousseau du Mac, sans reconnexion. Se déconnecter sur un Mac déconnecte tous les autres (une confirmation le rappelle). Un jeton révoqué ou expiré se traite comme d'habitude : « Se reconnecter ».
 
@@ -175,7 +182,7 @@ Last.fm : chaque écoute n'est envoyée que par un Mac. Le Mac qui joue la radio
 1. Sur ce Mac : `scripts/export.sh` crée `build/Toolbar.zip` (Release signé « Apple Development »).
 2. Copiez l'archive sur l'autre Mac, décompressez-la et placez `Toolbar.app` dans Applications.
 3. Premier lancement : l'app n'est pas notarisée, Gatekeeper la bloque (`spctl` la dit « rejected »). Ouvrez-la une fois, puis Réglages Système > Confidentialité et sécurité > « Ouvrir quand même », et confirmez.
-4. Réglages > Synchronisation : la même phrase secrète. Notes, réglages et connexions Google et Last.fm arrivent ; sans synchronisation, reconnectez Google et Last.fm à la main.
+4. Réglages > Comptes > Synchronisation : la même phrase secrète. Notes, réglages et connexions Google et Last.fm arrivent ; sans synchronisation, reconnectez Google et Last.fm à la main.
 5. Rappels et notifications : à autoriser sur ce Mac aussi, s'il y a lieu.
 
 ## Organisation

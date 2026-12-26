@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Réglages > Synchronisation : phrase secrète, état, changement de phrase et arrêt.
+/// Réglages > Comptes > Synchronisation : phrase secrète, état, changement de phrase et arrêt.
 struct SyncSection: View {
     let sync: SyncEngine
     @State private var passphrase = ""

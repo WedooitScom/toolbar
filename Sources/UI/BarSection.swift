@@ -34,7 +34,7 @@ struct BarSection: View {
                 Text("Même seuil que les alertes de limite : \(threshold) %")
             }
             Toggle("Bleu avant une réunion", isOn: $showsMeeting)
-            Picker("Délai", selection: $lead) {
+            Picker("Passer au bleu", selection: $lead) {
                 ForEach(BarSettings.leads, id: \.self) { Text("\($0) min avant").tag($0) }
             }
             .disabled(!showsMeeting)

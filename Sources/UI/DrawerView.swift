@@ -148,7 +148,7 @@ private struct GoogleDetail<Value: Equatable & Sendable, Content: View>: View {
         case .loading: DrawerNote("Chargement…")
         case .notConfigured:
             DrawerNote("Google n’est pas configuré.")
-            DrawerButton(title: "Ouvrir les réglages", action: actions.openSettings)
+            DrawerButton(title: "Ouvrir les réglages", action: { actions.openSettings(.accounts) })
         case .disconnected: connection("Compte non connecté.", "Se connecter")
         case .expired: connection("Session expirée.", "Se reconnecter")
         case .failed(let message):

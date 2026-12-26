@@ -56,7 +56,7 @@ struct WeatherDetail: View {
             .font(Theme.drawerDetail).foregroundStyle(Theme.secondary).buttonStyle(.plain)
         } else if state.place == nil {
             DrawerNote("Aucune ville choisie.")
-            DrawerButton(title: "Choisir une ville", action: actions.openSettings)
+            DrawerButton(title: "Choisir une ville", action: { actions.openSettings(.panels) })
         } else if let failure = state.failure {
             DrawerNote(failure)
             DrawerButton(title: "Réessayer", action: actions.refresh)

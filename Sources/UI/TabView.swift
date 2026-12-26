@@ -85,7 +85,7 @@ struct TabView: View {
                         .frame(height: Theme.separatorHeight)
                 }
             }
-            Button(action: actions.openSettings) {
+            Button { actions.openSettings(nil) } label: {
                 Image(systemName: "gearshape")
                     .font(Theme.symbol)
                     .frame(width: Theme.discDiameter, height: Theme.discDiameter)

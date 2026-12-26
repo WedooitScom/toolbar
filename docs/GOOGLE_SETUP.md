@@ -59,7 +59,7 @@ Avec le bon projet sélectionné, ouvrez chaque lien et cliquez sur **Enable** :
 
 ## Connecter Toolbar
 
-1. Cliquez sur l'icône de Toolbar dans la barre de menus, puis sur **Réglages…**. L'engrenage en bas de la languette ouvre la même fenêtre.
+1. Cliquez sur l'icône de Toolbar dans la barre de menus, puis sur **Réglages…**. L'engrenage en bas de la languette ouvre la même fenêtre. Choisissez l'onglet **Comptes**.
 2. Collez l'**ID client** et le **code secret**, puis cliquez sur **Enregistrer**. Ils sont stockés dans le Trousseau.
 3. Cliquez sur **Se connecter**. Le navigateur s'ouvre ; vous avez trois minutes.
 4. Choisissez votre compte et **cochez les deux autorisations**.
@@ -77,7 +77,7 @@ Si vous avez téléchargé le fichier JSON des identifiants, supprimez-le ensuit
 | ID client ou code secret refusé | Vérifiez les valeurs et le type « Desktop app » |
 | Session expirée | Reconnectez-vous. Un changement de mot de passe Google ou six mois sans utilisation ont le même effet |
 
-Pour retirer l'accès : « Se déconnecter » dans les réglages, ou la page [Connexions de votre compte Google](https://myaccount.google.com/connections).
+Pour retirer l'accès : « Se déconnecter » dans Réglages > Comptes, ou la page [Connexions de votre compte Google](https://myaccount.google.com/connections).
 
 ## Sources officielles
 

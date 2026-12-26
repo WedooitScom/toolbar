@@ -48,7 +48,8 @@ struct PanelActions {
     var refresh: () -> Void = {}
     var connectGoogle: () -> Void = {}
     var cancelConnection: () -> Void = {}
-    var openSettings: () -> Void = {}
+    /// nil : dernier onglet affiché.
+    var openSettings: (SettingsTab?) -> Void = { _ in }
     var openLink: (URL) -> Void = { _ in }
     /// Recopie un élément de l'historique dans le presse-papiers général.
     var copyClip: (UUID) -> Void = { _ in }
