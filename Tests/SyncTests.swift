@@ -140,7 +140,7 @@ final class SyncLastFMStore: LastFMStore, @unchecked Sendable {
         }
         #expect(keys.isSuperset(of: [RadioFavorites.key, GlassAppearance.tintKey, GlassAppearance.transparencyKey, AppModel.weatherPlaceKey,
                                      LimitAlerts.thresholdKey, LimitAlerts.Kind.codexSession.enabledKey, LimitAlerts.Kind.codexWeek.enabledKey,
-                                     ReminderPlan.leadKey, ClipboardStore.excludedKey, MusicModel.badgeKey] + BarSettings.keys))
+                                     ReminderPlan.leadKey, ClipboardStore.excludedKey, MusicModel.badgeKey, "bar.glow"] + BarSettings.keys))
     }
 
     @Test func firstKefClaimOwnsTheScrobble() {

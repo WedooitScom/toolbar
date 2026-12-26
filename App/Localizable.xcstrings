@@ -1650,6 +1650,17 @@
         }
       }
     },
+    "Discret": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtle"
+          }
+        }
+      }
+    },
     "Disque quand la musique joue": {
       "extractionState": "manual",
       "localizations": {
@@ -3065,6 +3076,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unread"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
           }
         }
       }
@@ -4716,6 +4738,17 @@
         }
       }
     },
+    "Vif": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivid"
+          }
+        }
+      }
+    },
     "Ville": {
       "extractionState": "manual",
       "localizations": {
@@ -5086,6 +5119,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Upcoming"
+          }
+        }
+      }
+    },
+    "Éclat au repos": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness at rest"
           }
         }
       }

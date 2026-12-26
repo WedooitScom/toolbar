@@ -40,7 +40,7 @@ The menu bar always shows what matters most: the track that's playing and where 
 | 🗂️ **Shelf** | Drag files onto the edge of the screen, then drag them out into another app, one or several at once. The shelf only keeps where the files are, never a copy, and stays on this Mac. |
 | 📝 **Notes** | Quick plain-text notes in the spirit of Tot, encrypted on disk. |
 | ✅ **Tasks** | Your Apple Reminders list, or a list of Toolbar's own. |
-| 💡 **Edge bar** | Three shapes (wave, tab, line only) and three sizes. It opens on the panel that matters: Claude, Calendar, or Music from the record. |
+| 💡 **Edge bar** | Three shapes (wave, tab, line only), three sizes and three brightness levels. It opens on the panel that matters: Claude, Calendar, or Music from the record. |
 | 🔄 **Sync** | Notes, tasks and settings shared between your Macs through iCloud Drive, end-to-end encrypted with a passphrase. |
 
 <p align="center"><img src="docs/images/barre.png" alt="The wave at the edge of the screen in its four states: at rest, music playing, Claude limit near, meeting soon" width="820"></p>

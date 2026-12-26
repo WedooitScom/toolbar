@@ -142,6 +142,9 @@ func window(_ model: TabModel, music: MusicModel = sampleMusic(), clipboard: Cli
         switch backdrop {
         case "clair": Color.white
         case "sombre": Color(white: 0.05)
+        case "noir": Color.black
+        case "gris": Color(white: 0.5)
+        case "couleur": LinearGradient(colors: [.teal, .orange, .indigo], startPoint: .top, endPoint: .bottom)
         case "charge":
             LinearGradient(colors: [.teal, .orange, .indigo, .mint], startPoint: .topLeading, endPoint: .bottomTrailing)
             Text(String(repeating: "Fenêtre chargée de texte. ", count: 130)).font(.system(size: 13)).foregroundStyle(.black)
@@ -324,13 +327,15 @@ struct BarCase: Sendable, CustomTestStringConvertible {
     enum Alert: String, CaseIterable, Sendable { case normal, limite, reunion, cent }
     var shape = BarShape.wave
     var size = BarSize.medium
+    var glow = BarGlow.normal
     var alert = Alert.normal
     var hasDisc = false
     var backdrop = "clair"
 
     var testDescription: String {
         let names: [BarShape: String] = [.wave: "vague", .tab: "languette", .line: "trait"], sizes: [BarSize: String] = [.small: "petite", .medium: "moyenne", .large: "grande"]
-        return [names[shape]!, sizes[size]!, alert.rawValue, hasDisc ? "disque" : "sans-disque", backdrop].joined(separator: "-")
+        let glows: [BarGlow: String] = [.discreet: "discret", .normal: "normal", .vivid: "vif"]
+        return [names[shape]!, sizes[size]!, alert == .normal ? "repos-\(glows[glow]!)" : alert.rawValue, hasDisc ? "disque" : "sans-disque", backdrop].joined(separator: "-")
     }
 
     static let all: [Self] = {
@@ -354,6 +359,7 @@ func barPicture(_ bar: BarCase, music: MusicModel, scale: Int = 3) throws -> NSB
     let defaults = MemoryDefaults()
     defaults.set(bar.shape.rawValue, forKey: BarSettings.shapeKey)
     defaults.set(bar.size.rawValue, forKey: BarSettings.sizeKey)
+    defaults.set(bar.glow.rawValue, forKey: BarSettings.glowKey)
     let now = Date.now
     let model = TabModel(bar: EdgeBarModel(defaults: defaults) { now })
     model.bar.isMusicPlaying = { bar.hasDisc }
@@ -410,6 +416,36 @@ func renderBarSheet() async throws {
     }
     let png = try #require(sheet.representation(using: .png, properties: [:]))
     try png.write(to: URL(filePath: outputFolder!).appending(path: "bord-planche.png"))
+}
+
+/// Les trois éclats au repos et l'alerte, à taille réelle : une planche par échelle, sans puis avec disque.
+@MainActor
+@Test(.enabled(if: outputFolder != nil), arguments: [1, 2], [false, true])
+func renderGlowSheet(scale: Int, hasDisc: Bool) async throws {
+    let music = sampleMusic("mac")
+    try await Task.sleep(for: .milliseconds(200))
+    let rows = [BarSize.large, .medium].flatMap { size in
+        BarGlow.allCases.map { BarCase(size: size, glow: $0, hasDisc: hasDisc) } + [BarCase(size: size, alert: .limite, hasDisc: hasDisc)]
+    }
+    let columns = ["noir", "clair", "gris", "couleur"].flatMap { backdrop in BarShape.allCases.map { (backdrop, $0) } }
+    let area = barPictureArea.size, size = CGSize(width: area.width * CGFloat(columns.count), height: area.height * CGFloat(rows.count))
+    let sheet = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale, bitsPerSample: 8,
+                                              samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+    sheet.size = size
+    let folder = URL(filePath: outputFolder!), suffix = "@\(scale)x.png"
+    NSGraphicsContext.saveGraphicsState()
+    defer { NSGraphicsContext.restoreGraphicsState() }
+    NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: sheet)
+    for (row, base) in rows.enumerated() {
+        for (column, (backdrop, shape)) in columns.enumerated() {
+            var bar = base
+            (bar.backdrop, bar.shape) = (backdrop, shape)
+            let picture = try barPicture(bar, music: music, scale: scale)
+            picture.draw(in: CGRect(origin: CGPoint(x: CGFloat(column) * area.width, y: size.height - CGFloat(row + 1) * area.height), size: area))
+            try #require(picture.representation(using: .png, properties: [:])).write(to: folder.appending(path: "eclat-\(bar.testDescription)\(suffix)"))
+        }
+    }
+    try #require(sheet.representation(using: .png, properties: [:])).write(to: folder.appending(path: "planche-\(hasDisc ? "disque" : "sans-disque")\(suffix)"))
 }
 
 /// Badge de la barre de menus, agrandi trois fois.
