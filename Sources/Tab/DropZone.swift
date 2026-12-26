@@ -1,6 +1,6 @@
 import AppKit
 
-/// Bande de dépôt au bord droit, plus haute que l'encoche. Elle n'existe que pendant un glisser de fichiers
+/// Bande de dépôt au bord droit, plus haute que la barre. Elle n'existe que pendant un glisser de fichiers
 /// venu d'une autre app : le reste du temps, rien ne couvre le bord de l'écran.
 final class DropZoneView: NSView {
     /// Fichiers amenés sur la bande : la languette se déploie sur l'Étagère.

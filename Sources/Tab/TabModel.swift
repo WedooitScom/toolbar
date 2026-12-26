@@ -9,11 +9,15 @@ final class TabModel {
         /// Après un changement de période, le volet peut se déplacer sous le pointeur.
         var collapseAfterPeriodChange = Duration.milliseconds(1500)
         var open = Duration.milliseconds(90)
+        /// Barre survolée : évite un déploiement au simple passage du pointeur.
+        var expand = Duration.milliseconds(60)
         /// Laisse voir la languette avant que le volet ne sorte.
         var openAfterExpanding = Duration.milliseconds(350)
     }
 
-    var panel = PanelState()
+    var panel = PanelState() { didSet { bar.update(limits: panel.limits.limits) } }
+    /// Barre lumineuse, visible quand la languette est repliée.
+    let bar: EdgeBarModel
     var period = UsagePeriod.today {
         didSet { hasNewPeriod = true }
     }
@@ -41,35 +45,81 @@ final class TabModel {
     @ObservationIgnored var onEditingEnd: () -> Void = {}
     /// Fin d'un glisser : la position du pointeur décide alors du repli.
     @ObservationIgnored var onDragEnd: () -> Void = {}
+    /// Bouton de souris enfoncé : le survol n'ouvre pas, pour ne pas gêner une barre de défilement au bord de l'écran.
+    @ObservationIgnored var isMouseButtonDown: () -> Bool = { false }
     @ObservationIgnored private let delays: Delays
     @ObservationIgnored private var hasNewPeriod = false
     @ObservationIgnored private var hasJustExpanded = false
     /// Ouverture sans pointeur (VoiceOver) : pas de repli tant qu'il n'est pas entré dans la forme.
     @ObservationIgnored private var awaitsPointer = false
     @ObservationIgnored private var collapseTask: Task<Void, Never>?
+    @ObservationIgnored private var expandTask: Task<Void, Never>?
+    /// Déployée sur un volet choisi : la pastille qui se trouve alors sous le pointeur est ignorée
+    /// tant qu'il n'est pas passé sur une autre.
+    @ObservationIgnored private var needsHeldItem = false
+    @ObservationIgnored private var heldItem: TabItem?
     @ObservationIgnored private var openTask: (item: TabItem, task: Task<Void, Never>)?
 
-    init(delays: Delays = Delays()) {
-        self.delays = delays
+    init(delays: Delays = Delays(), bar: EdgeBarModel = EdgeBarModel()) {
+        (self.delays, self.bar) = (delays, bar)
     }
 
     let layout = TabLayout(itemCount: TabItem.allCases.count, separators: TabItem.separators)
 
-    var outline: TabOutline {
-        guard isExpanded else { return TabLayout.collapsed }
-        return layout.outline(openIndex: Self.index(openItem), anchorIndex: Self.index(anchorItem),
-                              drawerHeight: drawerHeight, availableHeight: availableHeight)
+    var outline: EdgeOutline {
+        var outline = bar.layout.outline
+        guard isExpanded else { return outline }
+        outline.wave.width = 0
+        outline.tab = layout.outline(openIndex: Self.index(openItem), anchorIndex: Self.index(anchorItem),
+                                     drawerHeight: drawerHeight, availableHeight: availableHeight)
+        return outline
     }
 
     private static func index(_ item: TabItem?) -> Int? { item.flatMap(TabItem.allCases.firstIndex) }
 
-    func expand(withPointer: Bool = true) {
+    /// `item` : volet ouvert d'emblée, posé avant que la position du pointeur ne soit relue.
+    func expand(withPointer: Bool = true, opening item: TabItem? = nil) {
         guard !isExpanded else { return }
+        cancelExpanding()
         awaitsPointer = !withPointer
+        if let item { (openItem, anchorItem) = (item, item) }
+        (needsHeldItem, heldItem) = (item != nil, nil)
         isExpanded = true
         hasJustExpanded = true
         onExpansionChange(true)
         onVisibleContentChange()
+    }
+
+    // MARK: - Barre
+
+    /// Pointeur entré, déplacé ou sorti. `location` est relue à la fin du délai : la sortie peut n'avoir rien signalé.
+    func hoverBar(in size: CGSize, location: @escaping () -> CGPoint) {
+        guard !isExpanded, !isMouseButtonDown(), bar.layout.isHovered(at: location(), in: size) else { return cancelExpanding() }
+        guard expandTask == nil else { return }
+        let delay = delays.expand
+        expandTask = Task { [weak self] in
+            guard (try? await Task.sleep(for: delay)) != nil, let self else { return }
+            expandTask = nil
+            let point = location()
+            guard !isMouseButtonDown(), bar.layout.isHovered(at: point, in: size) else { return }
+            pressBar(at: point, in: size)
+        }
+    }
+
+    /// Clic, survol confirmé ou, sans `point`, VoiceOver : déploie sur le volet désigné.
+    func pressBar(at point: CGPoint?, in size: CGSize) {
+        expand(withPointer: point != nil, opening: bar.layout.target(at: point, in: size))
+    }
+
+    private func cancelExpanding() {
+        expandTask?.cancel()
+        expandTask = nil
+    }
+
+    /// « Ignorer » ou « Rejoindre » sur le rappel : la barre ne signale plus cette réunion.
+    func acknowledge(_ reminder: MeetingReminder) {
+        bar.dismiss(reminder.key)
+        endReminder(reminder.key)
     }
 
     /// Fichiers amenés sur le bord de l'écran : déploie tout de suite sur l'Étagère, sans délai de survol,
@@ -138,6 +188,7 @@ final class TabModel {
         if item != openItem { endEditing() }
         cancelOpening()
         hasJustExpanded = false
+        (needsHeldItem, heldItem) = (false, nil)
         openItem = item
         anchorItem = item
         onVisibleContentChange()
@@ -147,6 +198,8 @@ final class TabModel {
     @discardableResult
     func pointerMoved(to point: CGPoint, in size: CGSize) -> Bool {
         guard isExpanded else { return false }
+        let hovered = layout.index(at: point, in: size).map { TabItem.allCases[$0] }
+        if needsHeldItem { (needsHeldItem, heldItem) = (false, hovered) }
         guard outline.path(in: CGRect(origin: .zero, size: size)).contains(point) else {
             cancelOpening()
             scheduleCollapse()
@@ -155,9 +208,9 @@ final class TabModel {
         cancelCollapse()
         awaitsPointer = false
         hasNewPeriod = false
+        if hovered != nil, hovered != heldItem { heldItem = nil }
         // Épinglé, seul un clic change de volet.
-        if !isPinned, !isEditing, !isDragging, let index = layout.index(at: point, in: size), TabItem.allCases[index] != openItem {
-            let item = TabItem.allCases[index]
+        if !isPinned, !isEditing, !isDragging, let item = hovered, item != openItem, item != heldItem {
             if openItem == nil, anchorItem != item { anchorItem = item }
             scheduleOpening(item)
         } else {

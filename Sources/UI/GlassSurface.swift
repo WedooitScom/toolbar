@@ -17,7 +17,7 @@ enum SurfaceMaterial: Equatable {
 
 /// Matière de la languette : une seule surface, dont seule la forme change.
 struct GlassSurface: View {
-    let outline: TabOutline
+    let outline: EdgeOutline
     let material: SurfaceMaterial
     let appearance: GlassAppearance
     @Environment(\.colorSchemeContrast) private var contrast

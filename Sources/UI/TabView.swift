@@ -19,14 +19,15 @@ struct TabView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     private struct AnimationKey: Equatable {
-        var outline: TabOutline
+        var outline: EdgeOutline
+        var bar: BarLayout
         var openItem: TabItem?
         var period: UsagePeriod
 
         @MainActor init(_ model: TabModel) {
-            outline = model.outline
+            (outline, bar) = (model.outline, model.bar.layout)
             // Volet fermé : son point de sortie se déplace sans animation.
-            if outline.drawerWidth == 0 { outline.drawerOffset = 0 }
+            if outline.tab.drawerWidth == 0 { outline.tab.drawerOffset = 0 }
             openItem = model.openItem
             period = model.period
         }
@@ -41,8 +42,10 @@ struct TabView: View {
             let size = proxy.size
             ZStack {
                 GlassSurface(outline: outline, material: material, appearance: appearance)
+                    // Trait seul : aucun verre au repos.
+                    .opacity(model.isExpanded || model.bar.layout.shape != .line ? 1 : 0)
+                EdgeBarView(bar: model.bar, music: music, isExpanded: model.isExpanded, size: size)
                 ZStack {
-                    dot(size)
                     stack(size)
                     if let item = model.openItem {
                         DrawerView(item: item, model: model, music: music, clipboard: clipboard, shelf: shelf, notes: notes, tasks: tasks, actions: actions)
@@ -52,7 +55,7 @@ struct TabView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .onGeometryChange(for: CGFloat.self, of: \.size.height) { model.drawerHeight = $0 }
                             .position(x: size.width - Theme.tabWidth - Theme.drawerWidth / 2,
-                                      y: size.height / 2 + outline.drawerOffset)
+                                      y: size.height / 2 + outline.tab.drawerOffset)
                             .id(item)
                             .transition(.opacity)
                     }
@@ -67,15 +70,6 @@ struct TabView: View {
         .accessibilityAction(.escape) { model.collapse() }
         .animation(reduceMotion ? nil : Theme.animation,
                    value: AnimationKey(model))
-    }
-
-    private func dot(_ size: CGSize) -> some View {
-        Circle()
-            .fill(Theme.primary)
-            .frame(width: Theme.dotDiameter, height: Theme.dotDiameter)
-            .position(x: size.width - Theme.notchSize.width / 2, y: size.height / 2)
-            .opacity(model.isExpanded ? 0 : 1)
-            .accessibilityHidden(true)
     }
 
     private func stack(_ size: CGSize) -> some View {

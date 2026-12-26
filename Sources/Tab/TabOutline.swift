@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Contour unique de l'encoche, de la languette et du volet, collé au bord droit du rectangle.
+/// Contour unique de la languette et du volet, collé au bord droit du rectangle.
 /// Sert au dessin et au hit-test, pour que les clics hors de la forme visible passent toujours.
 struct TabOutline: Shape, Equatable {
     var width: CGFloat
@@ -21,6 +21,8 @@ struct TabOutline: Shape, Equatable {
     }
 
     func path(in rect: CGRect) -> Path {
+        // Sans largeur, le liseré tracerait une ligne au bord de l'écran.
+        guard width > 0.5 else { return Path() }
         // L'animation élastique peut dépasser légèrement ses bornes.
         let width = max(width, 0), height = max(height, 0)
         let right = rect.maxX, left = right - width
@@ -115,8 +117,6 @@ struct TabLayout: Equatable {
     func index(at point: CGPoint, in size: CGSize) -> Int? {
         (0..<itemCount).first { cellFrame($0, in: size).contains(point) }
     }
-
-    static let collapsed = TabOutline(width: Theme.notchSize.width, height: Theme.notchSize.height)
 
     /// Le volet est centré sur son élément. Plus court que la languette, il reste dedans ; plus haut, il la couvre
     /// entièrement. Fermé, il garde une largeur nulle en face de `anchorIndex`, d'où il sortira.

@@ -41,9 +41,11 @@ final class LimitAlerts {
 
     func isEnabled(_ kind: Kind) -> Bool { defaults.object(forKey: kind.enabledKey) as? Bool ?? kind.enabledByDefault }
 
-    var threshold: Int {
-        let value = defaults.object(forKey: Self.thresholdKey) as? Int ?? Self.defaultThreshold
-        return min(max(value, Self.thresholds.lowerBound), Self.thresholds.upperBound)
+    var threshold: Int { Self.threshold(in: defaults) }
+
+    static func threshold(in defaults: UserDefaults) -> Int {
+        let value = defaults.object(forKey: thresholdKey) as? Int ?? defaultThreshold
+        return min(max(value, thresholds.lowerBound), thresholds.upperBound)
     }
 
     /// Délai de relecture automatique des limites.

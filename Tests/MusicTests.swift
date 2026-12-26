@@ -287,6 +287,83 @@ struct MusicModelTests {
         #expect(posts.all.isEmpty)
     }
 
+    /// Disque de la barre : 15 s si l'enceinte joue, 60 s sinon, combiné au plus court avec Last.fm.
+    @Test func discFollowsTheSpeakerMoreClosely() async throws {
+        let model = model()
+        model.showsDisc = true
+        #expect(model.speaker.backgroundInterval(nil) == .seconds(60))
+        for _ in 0..<100 where model.speaker.tracked == nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(model.speaker.backgroundInterval(model.speaker.tracked) == .seconds(15))
+        #expect(model.active?.station == "Radio Test")
+        let sending = self.model(lastfm: LastFMTests.model())
+        #expect(sending.speaker.backgroundInterval(nil) == .seconds(300))
+        sending.showsDisc = true
+        #expect(sending.speaker.backgroundInterval(nil) == .seconds(60))
+        model.showsDisc = false
+        #expect(model.speaker.backgroundInterval(nil) == nil)
+        #expect(posts.all.isEmpty)
+    }
+
+    private static func png(side: Int) -> Data {
+        NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                         colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!.representation(using: .png, properties: [:])!
+    }
+
+    /// Radio fictive dont le texte du flux donne le morceau. Photo : 10 px ; pochette du titre « Un » : 20 px, lente ; de « Deux » : 30 px.
+    private func coverModel(_ requests: Requests, hasPhoto: Bool = true) -> MusicModel {
+        let images = ["/photo.jpg": Self.png(side: 10), "/Un.jpg": Self.png(side: 20), "/Deux.jpg": Self.png(side: 30)]
+        let model = model(speakerState: "stopped") { request in
+            let url = request.url!
+            if let image = images[url.path()] {
+                requests.add(request)
+                if url.path() == "/Un.jpg" { try await Task.sleep(for: .milliseconds(250)) }
+                return (image, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            }
+            guard url.path() == "/search/track" else { return reply(#"{"data":[],"results":[]}"#, request) }
+            let title = url.query()!.lowercased().contains("deux") ? "Deux" : "Un"
+            let photo = hasPhoto ? #","picture_medium":"https://cdn-images.dzcdn.net/photo.jpg""# : ""
+            return reply(#"{"data":[{"title":"\#(title)","duration":200,"artist":{"name":"Artiste"\#(photo)},"album":{"title":"Album","cover_medium":"https://cdn-images.dzcdn.net/\#(title).jpg"}}]}"#, request)
+        }
+        model.play(RadioStation(title: "Radio Test", browserID: "x", stream: URL(string: "https://flux.test/a")!))
+        return model
+    }
+
+    private func wait(_ condition: () -> Bool) async throws {
+        for _ in 0..<200 where !condition() { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(condition())
+    }
+
+    @Test func coverComesAfterThePhotoWithoutDelayingIt() async throws {
+        let requests = Requests()
+        let model = coverModel(requests)
+        player.onText("Artiste - Un")
+        try await wait { model.active?.image != nil }
+        // Titre et photo d'artiste d'abord ; la pochette, lente, arrive ensuite sans remplacer la photo.
+        #expect(model.active?.title == "Un" && model.active?.image?.size.width == 10 && model.active?.cover == nil)
+        try await wait { model.active?.cover != nil }
+        #expect(model.active?.cover?.size.width == 20 && model.active?.image?.size.width == 10)
+        #expect(requests.all.compactMap { $0.url?.path() } == ["/photo.jpg", "/Un.jpg"])
+    }
+
+    @Test func coverOfThePreviousSongIsIgnored() async throws {
+        let model = coverModel(Requests())
+        player.onText("Artiste - Un")
+        try await wait { model.active?.image != nil }
+        player.onText("Artiste - Deux")
+        try await wait { model.active?.cover != nil }
+        try await Task.sleep(for: .milliseconds(350))
+        #expect(model.active?.title == "Deux" && model.active?.cover?.size.width == 30)
+    }
+
+    @Test func sameAddressIsRequestedOnce() async throws {
+        let requests = Requests()
+        let model = coverModel(requests, hasPhoto: false)
+        player.onText("Artiste - Deux")
+        try await wait { model.active?.cover != nil }
+        #expect(model.active?.image === model.active?.cover)
+        #expect(requests.all.count == 1)
+    }
+
     /// De la radio du Mac jusqu'à Last.fm, contre des services simulés.
     @Test func songIsShownThenScrobbled() async throws {
         let start = Int(t0.timeIntervalSince1970)

@@ -3,14 +3,21 @@ import SwiftUI
 
 /// Fenêtres de la languette :
 /// - `canvas` dessine toutes les formes et laisse passer les clics hors de la forme visible ;
-/// - `trigger`, de la taille de l'encoche, détecte le pointeur quand la languette est repliée ;
-/// - `dropZone`, plus haute que l'encoche, n'existe que pendant un glisser de fichiers venu d'une autre app.
+/// - `band` et `trigger` détectent le pointeur quand la languette est repliée : une bande étroite au bord de l'écran,
+///   bien plus haute que la barre, et la barre elle-même ;
+/// - `dropZone`, plus haute que la barre, n'existe que pendant un glisser de fichiers venu d'une autre app.
 /// La souris n'est donc suivie que pendant que la languette est déployée ; repliée, seuls les glisser sont observés.
 @MainActor
 final class TabController {
     private let model: TabModel
     private let canvas = EdgePanel()
+    /// `ignoresMouseEvents` y est posé : tout le rectangle reçoit le pointeur, même sans rien dessiner.
+    private let band = EdgePanel()
+    /// `ignoresMouseEvents` n'y est jamais posé : macOS n'envoie le pointeur qu'aux pixels peints, donc à la forme.
     private let trigger = EdgePanel()
+    private let bandView = TriggerView(isAccessible: false)
+    private let triggerView = TriggerView(isAccessible: true)
+    private let music: MusicModel
     private let dropZone = EdgePanel()
     private var monitors: [Any] = []
     /// Début et fin des glisser des autres apps, tant que la languette est affichée.
@@ -28,16 +35,18 @@ final class TabController {
     var isVisible = false {
         didSet {
             guard isVisible != oldValue else { return }
+            model.bar.isOnScreen = isVisible
+            updateMusic()
             if isVisible {
                 place()
                 canvas.orderFrontRegardless()
-                trigger.orderFrontRegardless()
+                showTriggers(true)
                 if shelf != nil { startWatchingDrags() }
             } else {
                 stopWatchingDrags()
                 model.collapse()
                 canvas.orderOut(nil)
-                trigger.orderOut(nil)
+                showTriggers(false)
             }
         }
     }
@@ -48,8 +57,8 @@ final class TabController {
 
     init(model: TabModel, music: MusicModel, clipboard: ClipboardStore? = nil, shelf: ShelfStore? = nil, notes: NotesModel? = nil, tasks: TasksModel? = nil,
          actions: PanelActions) {
-        self.model = model
-        self.shelf = shelf
+        (self.model, self.music, self.shelf) = (model, music, shelf)
+        model.bar.isMusicPlaying = { music.active != nil }
 
         let host = EdgeHostingView(rootView: TabView(model: model, music: music, actions: actions, clipboard: clipboard, shelf: shelf, notes: notes, tasks: tasks))
         host.sizingOptions = []
@@ -57,21 +66,23 @@ final class TabController {
         canvas.contentView = host
         canvas.ignoresMouseEvents = true
 
-        let triggerView = TriggerView()
-        triggerView.onActivate = { [weak model] withPointer in model?.expand(withPointer: withPointer) }
-        trigger.contentView = triggerView
-        // Presque transparent : une fenêtre totalement vide ne recevrait pas le pointeur.
-        trigger.backgroundColor = NSColor.black.withAlphaComponent(0.02)
-        trigger.ignoresMouseEvents = false
+        for (window, view) in [(band, bandView), (trigger, triggerView)] {
+            view.onPointer = { [weak self] in self?.pointerOverBar() }
+            view.onPress = { [weak self] withPointer in self?.barPressed(withPointer: withPointer) }
+            window.contentView = view
+        }
+        band.ignoresMouseEvents = false
 
         let zone = DropZoneView()
         zone.onEnter = { [weak self] in self?.receiveDrag() }
         zone.onDrop = { [weak shelf] in shelf?.add($0) }
         zone.onEnd = { [weak self] in self?.endIncomingDrag() }
         dropZone.contentView = zone
-        dropZone.backgroundColor = NSColor.black.withAlphaComponent(0.02)
+        // Imperceptible, même sur un fond blanc.
+        dropZone.backgroundColor = NSColor.black.withAlphaComponent(1 / 255)
         dropZone.ignoresMouseEvents = false
 
+        model.isMouseButtonDown = { [weak self] in self?.isMouseButtonDown() ?? false }
         model.onExpansionChange = { [weak self] in self?.expansionChanged($0) }
         model.onEditingChange = { [weak self] in self?.editingChanged($0) }
         model.onDragEnd = { [weak self] in self?.pointerMoved() }
@@ -84,6 +95,7 @@ final class TabController {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.place() }
         }
+        followBar()
     }
 
     /// Écran principal : celui de la barre de menus, et non celui de la fenêtre active.
@@ -93,13 +105,63 @@ final class TabController {
         let width = Theme.tabWidth + Theme.drawerWidth + 40
         canvas.setFrame(CGRect(x: screen.maxX - width, y: screen.minY, width: width, height: screen.height),
                         display: true)
-        let notch = Theme.notchSize
-        trigger.setFrame(CGRect(x: screen.maxX - notch.width, y: screen.midY - notch.height / 2,
-                                width: notch.width, height: notch.height), display: true)
+        placeTriggers()
         let zone = CGSize(width: Theme.dropZoneWidth, height: min(model.layout.height, screen.height))
         dropZone.setFrame(CGRect(x: screen.maxX - zone.width, y: screen.midY - zone.height / 2, width: zone.width, height: zone.height),
                           display: false)
         model.availableHeight = screen.height
+    }
+
+    // MARK: - Barre repliée
+
+    /// Forme, taille, contenu ou état de la barre : les fenêtres de survol et VoiceOver suivent.
+    private func followBar() {
+        withObservationTracking {
+            triggerView.label = model.bar.accessibilityLabel
+            placeTriggers()
+            updateMusic()
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.followBar() }
+        }
+    }
+
+    private func placeTriggers() {
+        let layout = model.bar.layout, canvas = canvas.frame
+        guard !canvas.isEmpty else { return }
+        func place(_ window: NSWindow, _ rect: CGRect) {
+            let frame = CGRect(x: canvas.minX + rect.minX, y: canvas.maxY - rect.maxY, width: rect.width, height: rect.height)
+            if window.frame != frame { window.setFrame(frame, display: true) }
+        }
+        place(band, layout.band(in: canvas.size))
+        let path = layout.visiblePath(in: canvas.size)
+        let box = path.boundingRect.intersection(CGRect(origin: .zero, size: canvas.size)).integral
+        place(trigger, box)
+        // Repère de la vue : origine en bas à gauche.
+        triggerView.show(path.applying(CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: -box.minX, ty: box.maxY)).cgPath)
+    }
+
+    private func showTriggers(_ isShown: Bool) {
+        for window in [trigger, band] { if isShown { window.orderFrontRegardless() } else { window.orderOut(nil) } }
+    }
+
+    private func updateMusic() { music.showsDisc = isVisible && model.bar.settings.showsDisc }
+
+    private func pointerOverBar() {
+        guard isVisible else { return }
+        // Languette masquée pendant le délai : hors de la barre, donc rien ne s'ouvre.
+        model.hoverBar(in: canvas.frame.size) { [weak self] in
+            if let self, isVisible { pointer } else { CGPoint(x: -1, y: -1) }
+        }
+    }
+
+    private func barPressed(withPointer: Bool) {
+        model.pressBar(at: withPointer ? pointer : nil, in: canvas.frame.size)
+    }
+
+    /// Pointeur dans le repère de la languette, origine en haut à gauche.
+    private var pointer: CGPoint {
+        let location = NSEvent.mouseLocation, frame = canvas.frame
+        return CGPoint(x: location.x - frame.minX, y: frame.maxY - location.y)
     }
 
     /// Le panneau ne devient clé que pour taper dans une note, sans activer l'app.
@@ -123,6 +185,9 @@ final class TabController {
     var canvasWindow: NSWindow { canvas }
     /// Pour les tests : la bande de dépôt, visible seulement pendant un glisser de fichiers.
     var dropZoneWindow: NSWindow { dropZone }
+    /// Pour les tests : bande de survol et forme de la barre.
+    var triggerWindows: (band: NSWindow, shape: NSWindow) { (band, trigger) }
+    var barLabel: String? { triggerView.accessibilityLabel() }
 
     // MARK: - Glisser de fichiers vers l'étagère
 
@@ -190,7 +255,7 @@ final class TabController {
 
     private func expansionChanged(_ isExpanded: Bool) {
         if isExpanded {
-            trigger.orderOut(nil)
+            showTriggers(false)
             // Les événements de souris, contrairement au clavier, n'exigent pas l'autorisation Accessibilité.
             let global = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged]) { [weak self] _ in
                 MainActor.assumeIsolated { self?.pointerMoved() }
@@ -205,7 +270,7 @@ final class TabController {
             monitors.forEach(NSEvent.removeMonitor)
             monitors = []
             canvas.ignoresMouseEvents = true
-            if isVisible { trigger.orderFrontRegardless() }
+            if isVisible { showTriggers(true) }
         }
     }
 
@@ -215,10 +280,7 @@ final class TabController {
             hideDropZone()
             endIncomingDrag()
         }
-        let location = NSEvent.mouseLocation
-        let frame = canvas.frame
-        let point = CGPoint(x: location.x - frame.minX, y: frame.maxY - location.y)
-        let ignores = !model.pointerMoved(to: point, in: frame.size)
+        let ignores = !model.pointerMoved(to: pointer, in: canvas.frame.size)
         if canvas.ignoresMouseEvents != ignores { canvas.ignoresMouseEvents = ignores }
     }
 }
@@ -277,26 +339,52 @@ final class EdgeHostingView<Content: View>: NSHostingView<Content> {
 }
 
 private final class TriggerView: NSView {
-    /// `true` si l'ouverture vient du pointeur, `false` si elle vient de VoiceOver.
-    var onActivate: (Bool) -> Void = { _ in }
+    /// Pointeur entré, déplacé ou sorti.
+    var onPointer: () -> Void = {}
+    /// `true` pour un clic, `false` pour VoiceOver.
+    var onPress: (Bool) -> Void = { _ in }
+    var label = ""
+    private let isAccessible: Bool
+    private let shape = CAShapeLayer()
+
+    init(isAccessible: Bool) {
+        self.isAccessible = isAccessible
+        super.init(frame: .zero)
+        wantsLayer = true
+        // Le plus petit alpha affichable : assez pour recevoir le pointeur, invisible sur le verre qu'il recouvre.
+        shape.fillColor = NSColor.black.withAlphaComponent(1 / 255).cgColor
+        layer?.addSublayer(shape)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    func show(_ path: CGPath) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        shape.path = path
+        CATransaction.commit()
+    }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         trackingAreas.forEach(removeTrackingArea)
-        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
                                        owner: self))
     }
 
-    override func mouseEntered(with event: NSEvent) { onActivate(true) }
-    override func mouseDown(with event: NSEvent) { onActivate(true) }
+    override func mouseEntered(with event: NSEvent) { onPointer() }
+    override func mouseMoved(with event: NSEvent) { onPointer() }
+    override func mouseExited(with event: NSEvent) { onPointer() }
+    override func mouseDown(with event: NSEvent) { onPress(true) }
 
-    override func isAccessibilityElement() -> Bool { true }
+    override func isAccessibilityElement() -> Bool { isAccessible }
     override func accessibilityRole() -> NSAccessibility.Role? { .button }
-    override func accessibilityLabel() -> String? { String(localized: "Déployer la languette Toolbar") }
+    override func accessibilityLabel() -> String? { label }
     override func accessibilityPerformPress() -> Bool {
-        onActivate(false)
+        onPress(false)
         return true
     }
 }

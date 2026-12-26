@@ -48,6 +48,11 @@ struct DrawerView: View {
         }
     }
 
+    /// La réunion rejointe n'est plus signalée par la barre.
+    private func join(_ event: AgendaEvent) {
+        if let key = ReminderPlan.key(event) { model.bar.dismiss(key) }
+    }
+
     private var pin: some View {
         Button { model.isPinned.toggle() } label: {
             Image(systemName: model.isPinned ? "pin.fill" : "pin")
@@ -74,7 +79,7 @@ struct DrawerView: View {
             GoogleDetail(section: model.panel.mail, panel: model.panel, actions: actions, content: { MailDetail(mail: $0, open: actions.openLink) })
         case .agenda:
             if let reminder = model.reminder { ReminderCard(reminder: reminder, model: model, open: actions.openLink) }
-            GoogleDetail(section: model.panel.agenda, panel: model.panel, actions: actions, content: { AgendaDetail(agenda: $0, open: actions.openLink) })
+            GoogleDetail(section: model.panel.agenda, panel: model.panel, actions: actions, content: { AgendaDetail(agenda: $0, open: actions.openLink, onJoin: join) })
         case .music:
             MusicDetail(music: music)
         case .clipboard:
@@ -201,6 +206,7 @@ private struct MailDetail: View {
 private struct AgendaDetail: View {
     let agenda: AgendaSummary
     let open: (URL) -> Void
+    let onJoin: (AgendaEvent) -> Void
 
     var body: some View {
         if let current = agenda.current {
@@ -231,7 +237,10 @@ private struct AgendaDetail: View {
         if let meeting = event.meeting {
             let host = GoogleLinks.isGoogle(meeting) ? nil : meeting.host()
             HStack(spacing: 6) {
-                DrawerButton(title: "Rejoindre") { open(meeting) }
+                DrawerButton(title: "Rejoindre") {
+                    open(meeting)
+                    onJoin(event)
+                }
                     .font(Theme.drawerDetail)
                     .linkHover()
                     .accessibilityLabel(host.map { String(localized: "Rejoindre la visio : \(title), sur \($0)") }

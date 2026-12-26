@@ -3,9 +3,7 @@ import SwiftUI
 /// Toutes les constantes visuelles de la languette.
 enum Theme {
     // Dimensions
-    static let notchSize = CGSize(width: 11, height: 30)
-    static let dotDiameter: CGFloat = 4
-    /// Bande de dépôt au bord de l'écran, pendant un glisser de fichiers : un peu plus large que l'encoche.
+    /// Bande de dépôt au bord de l'écran, pendant un glisser de fichiers : plus large que celle du survol.
     static let dropZoneWidth: CGFloat = 14
     static let tabWidth: CGFloat = 66
     static let tabPadding: CGFloat = 14
@@ -47,6 +45,10 @@ enum Theme {
         }
     }
     static let warning = Color(red: 1, green: 0.72, blue: 0.36)
+    /// Barre lumineuse : au repos, réunion proche, limite Claude proche.
+    static let barLight = Color.white.opacity(0.7)
+    static let barMeeting = Color(red: 0x4D / 255, green: 0xA3 / 255, blue: 1)
+    static let barLimit = Color(red: 1, green: 0x9F / 255, blue: 0x2E / 255)
 
     // Typographie
     static let gaugeValue = Font.system(size: 11.5, weight: .medium).monospacedDigit()

@@ -47,11 +47,10 @@ struct TabOutlineTests {
         outline.path(in: CGRect(origin: .zero, size: size)).contains(CGPoint(x: x, y: y))
     }
 
-    @Test func collapsedNotchOnlyCoversItself() {
-        let outline = TabLayout.collapsed
-        #expect(contains(outline, 353, 500))
-        #expect(!contains(outline, 353, 480))
-        #expect(!contains(outline, 340, 500))
+    /// Repliée derrière la vague, la languette n'a plus de largeur : ni surface ni ligne au bord de l'écran.
+    @Test func withoutWidthThereIsNoOutline() {
+        #expect(TabOutline(width: 0, height: 300).path(in: CGRect(origin: .zero, size: size)).isEmpty)
+        #expect(TabOutline(width: -4, height: 300).path(in: CGRect(origin: .zero, size: size)).isEmpty)
     }
 
     @Test func expandedTabTouchesTheEdgeWithConcaveFlares() {
@@ -110,7 +109,7 @@ struct TabOutlineTests {
 
     /// Le reflet du verre suit tout le contour : son bord droit doit tomber hors de l'écran.
     @Test func rightSideIsDrawnBeyondTheScreen() {
-        for outline in [TabLayout.collapsed, layout.outline(openIndex: 2, drawerHeight: 130)] {
+        for outline in [BarLayout().outline, BarLayout(shape: .tab, hasDisc: true).outline, EdgeOutline(tab: layout.outline(openIndex: 2, drawerHeight: 130))] {
             #expect(outline.path(in: CGRect(origin: .zero, size: size)).boundingRect.maxX == size.width + Theme.edgeBleed)
         }
     }

@@ -17,6 +17,7 @@ struct SettingsView: View {
             SyncSection(sync: model.sync)
             TasksSection(tasks: model.tasks, reminders: model.reminderStore)
             AppearanceSection()
+            BarSection()
             AlertsSection(model: model)
             ReminderSection(model: model)
             ClipboardSection(store: model.clipboard)

@@ -715,6 +715,17 @@
         }
       }
     },
+    "Au bord droit de l’écran quand la languette est repliée. Un survol ou un clic la déploie, sur Musique si le pointeur est sur le disque, sinon sur le volet de l’alerte en cours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the right edge of the screen when the tab is collapsed. Hover or click to expand it: on Music if the pointer is on the disc, otherwise on the panel for the current alert."
+          }
+        }
+      }
+    },
     "Au moins %lld caractères.": {
       "extractionState": "manual",
       "localizations": {
@@ -957,6 +968,17 @@
         }
       }
     },
+    "Barre": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bar"
+          }
+        }
+      }
+    },
     "Bleu": {
       "extractionState": "manual",
       "localizations": {
@@ -964,6 +986,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blue"
+          }
+        }
+      }
+    },
+    "Bleu avant une réunion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blue before a meeting"
           }
         }
       }
@@ -1617,6 +1650,17 @@
         }
       }
     },
+    "Disque quand la musique joue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disc while music is playing"
+          }
+        }
+      }
+    },
     "Donnée non disponible": {
       "extractionState": "manual",
       "localizations": {
@@ -2079,6 +2123,17 @@
         }
       }
     },
+    "Forme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shape"
+          }
+        }
+      }
+    },
     "Forte neige": {
       "extractionState": "manual",
       "localizations": {
@@ -2163,6 +2218,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google is not set up."
+          }
+        }
+      }
+    },
+    "Grande": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large"
           }
         }
       }
@@ -2405,6 +2471,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open at login"
+          }
+        }
+      }
+    },
+    "Languette": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
           }
         }
       }
@@ -2761,6 +2838,17 @@
         }
       }
     },
+    "Moyenne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium"
+          }
+        }
+      }
+    },
     "Musique": {
       "extractionState": "manual",
       "localizations": {
@@ -2834,6 +2922,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Same threshold as Claude. Codex CLI only receives its limits while in use: the alert fires on the first reading above the threshold. Clicking it opens the tab on ChatGPT."
+          }
+        }
+      }
+    },
+    "Même seuil que les alertes de limite : %lld %%": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same threshold as limit alerts: %lld%%"
           }
         }
       }
@@ -3157,6 +3256,17 @@
         }
       }
     },
+    "Orange quand la limite Claude approche": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange when the Claude limit is near"
+          }
+        }
+      }
+    },
     "Ouvre la conversation dans Gmail": {
       "extractionState": "manual",
       "localizations": {
@@ -3285,6 +3395,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pause"
+          }
+        }
+      }
+    },
+    "Petite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small"
           }
         }
       }
@@ -4276,6 +4397,17 @@
         }
       }
     },
+    "Taille": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Size"
+          }
+        }
+      }
+    },
     "Terminer": {
       "extractionState": "manual",
       "localizations": {
@@ -4371,6 +4503,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "All day"
+          }
+        }
+      }
+    },
+    "Trait seul": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line only"
           }
         }
       }
@@ -4503,6 +4646,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Use Apple Reminders? Your tasks will follow you on your Macs and iPhone."
+          }
+        }
+      }
+    },
+    "Vague": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wave"
           }
         }
       }
@@ -4782,6 +4936,17 @@
         }
       }
     },
+    "limite Claude à %lld %%": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude limit at %lld%%"
+          }
+        }
+      }
+    },
     "macOS attend votre accord dans Réglages Système.": {
       "extractionState": "manual",
       "localizations": {
@@ -4800,6 +4965,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS will ask for permission to show notifications."
+          }
+        }
+      }
+    },
+    "musique en lecture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "music playing"
+          }
+        }
+      }
+    },
+    "réunion commencée": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meeting started"
+          }
+        }
+      }
+    },
+    "réunion dans %lld min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meeting in %lld min"
           }
         }
       }
