@@ -146,6 +146,33 @@ struct TrackLookupTests {
         }
     }
 
+    @Test func onlySpacesInTheTitleAreIgnored() {
+        for (found, wanted) in [("Rockit", "ROCK IT"), ("Rock It", "Rockit"), ("Rockit (Live)", "ROCK IT (LIVE)")] {
+            #expect(TrackLookup.matches("Artiste", found, "ARTISTE", wanted), "\(found)")
+        }
+        for (artist, found, wanted) in [("Artiste", "Rockit (Live)", "ROCK IT"), ("Artiste", "Rock It - Remix", "ROCKIT"), ("Artiste", "Rock It [Karaoke]", "Rockit"),
+                                        ("Artiste", "Rock Live", "Rocklive"), ("Artiste", "Rockit 2", "ROCK IT"), ("Art Iste", "Rockit", "ROCK IT"), ("Autre", "Rockit", "ROCK IT")] {
+            #expect(!TrackLookup.matches(artist, found, "Artiste", wanted), "\(artist) \(found)")
+        }
+    }
+
+    /// Recherche exacte, puis libre seulement si elle ne trouve rien ; une panne n'est pas suivie d'une seconde attente.
+    @Test(arguments: [("Rockit", false, 2, true), ("Rockit", true, 1, true), ("Rockit (Live)", false, 2, false), ("panne", false, 1, false)])
+    func secondSearchOnlyWithoutMatch(found: String, isExact: Bool, count: Int, isConfirmed: Bool) async {
+        let requests = Requests()
+        let lookup = TrackLookup { request in
+            guard request.url!.path() == "/search/track" else { return reply(#"{"data":[],"results":[]}"#, request) }
+            requests.add(request)
+            if found == "panne" { throw URLError(.timedOut) }
+            if !isExact, requests.all.count == 1 { return reply(#"{"data":[]}"#, request) }
+            return reply(#"{"data":[{"title":"\#(found)","artist":{"name":"Artiste"},"album":{"title":"Album","cover_medium":"\#(Self.photo)"}}]}"#, request)
+        }
+        let details = await lookup.details(artist: "Artiste", title: "ROCK IT")
+        #expect(details.isConfirmed == isConfirmed && (details.cover != nil) == isConfirmed)
+        let queries = requests.all.compactMap { URLComponents(url: $0.url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "q" }?.value }
+        #expect(queries.count == count && queries.last == (count == 2 ? "Artiste ROCK IT" : #"artist:"artiste" track:"rock it""#))
+    }
+
     @Test func homonymsHaveNoPhoto() async {
         func artist(_ fans: Int) -> String { #"{"name":"Artiste","picture_medium":"\#(Self.photo)","nb_fan":\#(fans)}"# }
         #expect(await lookup("X", artists: artist(900) + "," + artist(500)).details(artist: "Artiste", title: "Titre").artistImage == nil)
@@ -338,6 +365,7 @@ struct MusicModelTests {
     }
 
     /// Radio fictive dont le texte du flux donne le morceau. Photo : 10 px ; pochette du titre « Un » : 20 px, lente ; de « Deux » : 30 px.
+    /// « Trois » n'a pas de pochette ; celle de « Quatre » est introuvable.
     private func coverModel(_ requests: Requests, hasPhoto: Bool = true) -> MusicModel {
         let images = ["/photo.jpg": Self.png(side: 10), "/Un.jpg": Self.png(side: 20), "/Deux.jpg": Self.png(side: 30)]
         let model = model(speakerState: "stopped") { request in
@@ -347,10 +375,13 @@ struct MusicModelTests {
                 if url.path() == "/Un.jpg" { try await Task.sleep(for: .milliseconds(250)) }
                 return (image, HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
             }
+            if url.path() == "/Quatre.jpg" { throw URLError(.fileDoesNotExist) }
             guard url.path() == "/search/track" else { return reply(#"{"data":[],"results":[]}"#, request) }
-            let title = url.query()!.lowercased().contains("deux") ? "Deux" : "Un"
+            let query = url.query()!.lowercased()
+            let title = ["Deux", "Trois", "Quatre"].first { query.contains($0.lowercased()) } ?? "Un"
             let photo = hasPhoto ? #","picture_medium":"https://cdn-images.dzcdn.net/photo.jpg""# : ""
-            return reply(#"{"data":[{"title":"\#(title)","duration":200,"artist":{"name":"Artiste"\#(photo)},"album":{"title":"Album","cover_medium":"https://cdn-images.dzcdn.net/\#(title).jpg"}}]}"#, request)
+            let cover = title == "Trois" ? "" : #","cover_medium":"https://cdn-images.dzcdn.net/\#(title).jpg""#
+            return reply(#"{"data":[{"title":"\#(title)","duration":200,"artist":{"name":"Artiste"\#(photo)},"album":{"title":"Album"\#(cover)}}]}"#, request)
         }
         model.play(RadioStation(title: "Radio Test", browserID: "x", stream: URL(string: "https://flux.test/a")!))
         return model
@@ -371,6 +402,19 @@ struct MusicModelTests {
         try await wait { model.active?.cover != nil }
         #expect(model.active?.cover?.size.width == 20 && model.active?.image?.size.width == 10)
         #expect(requests.all.compactMap { $0.url?.path() } == ["/photo.jpg", "/Un.jpg"])
+    }
+
+    /// Pochette absente ou en erreur : la photo la remplace sur le disque. Sans photo non plus, le disque reste neutre.
+    @Test(arguments: ["Trois", "Quatre"]) func photoReplacesAMissingCover(title: String) async throws {
+        let model = coverModel(Requests())
+        player.onText("Artiste - \(title)")
+        try await wait { model.active?.cover != nil }
+        #expect(model.active?.cover?.size.width == 10 && model.active?.cover === model.active?.image)
+        let bare = coverModel(Requests(), hasPhoto: false)
+        player.onText("Artiste - \(title)")
+        try await wait { bare.active?.details != nil }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(bare.active?.cover == nil)
     }
 
     @Test func coverOfThePreviousSongIsIgnored() async throws {
