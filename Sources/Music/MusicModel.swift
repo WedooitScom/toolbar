@@ -15,7 +15,7 @@ struct Listening: Equatable {
     var track: Track?
     var details: TrackDetails?
     var image: NSImage?
-    /// Pochette, pour le disque de la barre.
+    /// Pour le disque de la barre : pochette, sinon photo de l'artiste. nil tant que la pochette n'est pas écartée.
     var cover: NSImage?
 
     /// Orthographe du catalogue si le morceau y a été retrouvé, sinon celle de la source.
@@ -282,7 +282,7 @@ final class MusicModel {
             set(listening, output)
             setNeedsUpdate()
             // La pochette arrive après, sans retarder le titre ni la photo ; un morceau suivant annule cette tâche.
-            guard details.cover != address, let cover = await self.image(details.cover), !Task.isCancelled else { return }
+            guard details.cover != address, let cover = await self.image(details.cover) ?? image, !Task.isCancelled else { return }
             listening = output == .mac ? mac : kef
             listening.cover = cover
             set(listening, output)

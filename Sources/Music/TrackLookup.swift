@@ -60,8 +60,13 @@ struct TrackLookup: Sendable {
         }
         func quoted(_ text: String) -> String { text.replacing("\"", with: " ") }
         let query = "artist:\"\(quoted(TrackText.normalized(artist)))\" track:\"\(quoted(TrackText.normalized(title)))\""
-        let list = await get("https://api.deezer.com/search/track", [("q", query), ("limit", "10")], as: List<Item>.self)
-        let matches = (list?.data ?? []).filter { Self.matches($0.artist.name, $0.title, artist, title) }
+        func search(_ query: String) async -> [Item]? {
+            await get("https://api.deezer.com/search/track", [("q", query), ("limit", "10")], as: List<Item>.self)?
+                .data.filter { Self.matches($0.artist.name, $0.title, artist, title) }
+        }
+        guard var matches = await search(query) else { return nil }
+        // La recherche exacte ignore « Rockit » pour « ROCK IT », la recherche libre le trouve.
+        if matches.isEmpty { matches = await search("\(artist) \(title)") ?? [] }
         // La version d'origine d'abord : les autres ont une autre durée.
         guard let item = matches.first(where: { ($0.title_version ?? "").isEmpty }) ?? matches.first else { return nil }
         return TrackDetails(isConfirmed: true, artist: item.artist.name, title: item.title_short ?? item.title, album: item.album?.title,
@@ -100,10 +105,11 @@ struct TrackLookup: Sendable {
     }
 
     /// Une reprise, un karaoké ou un enregistrement public non annoncé n'est pas le même morceau.
+    /// Seuls les espaces du titre sont ignorés : les radios écrivent « ROCK IT », les catalogues « Rockit ».
     static func matches(_ foundArtist: String, _ foundTitle: String, _ artist: String, _ title: String) -> Bool {
         let wanted = TrackText.normalized(artist)
         guard !wanted.isEmpty, TrackText.normalized(foundArtist) == wanted,
-              TrackText.normalized(foundTitle) == TrackText.normalized(title) else { return false }
+              TrackText.normalized(foundTitle).replacing(" ", with: "") == TrackText.normalized(title).replacing(" ", with: "") else { return false }
         let versions: Set<Substring> = ["live", "karaoke", "remix", "instrumental", "acoustic", "cover", "tribute"]
         return versions.intersection(TrackText.words(foundTitle)).isSubset(of: TrackText.words(title))
     }
