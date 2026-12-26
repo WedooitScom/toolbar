@@ -92,7 +92,7 @@ struct ReminderSection: View {
     var body: some View {
         Section {
             Toggle("Rappel avant chaque réunion", isOn: $enabled)
-            Picker("Délai", selection: $lead) {
+            Picker("Ouvrir la languette", selection: $lead) {
                 ForEach(ReminderPlan.leads, id: \.self) { Text("\($0) min avant").tag($0) }
             }
             .disabled(!enabled)

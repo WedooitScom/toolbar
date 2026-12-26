@@ -80,8 +80,8 @@ scripts/install.sh
 The script builds the app, installs it in `/Applications` and launches it. Everything else is set up in the app:
 
 - **Gmail and Calendar**: create your Google credentials by following [docs/GOOGLE_SETUP.md](docs/GOOGLE_SETUP.md) (in French).
-- **Last.fm**: create a key at [last.fm/api](https://www.last.fm/api/account/create), then paste it into the settings.
-- **KEF speakers**: enter their IP address in the music settings.
+- **Last.fm**: create a key at [last.fm/api](https://www.last.fm/api/account/create), then paste it into Settings › Music.
+- **KEF speakers**: enter their IP address in Settings › Music.
 - **Stable signing** (optional): copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your Apple team, so the Keychain stops asking for access after every build.
 
 ## Under the hood

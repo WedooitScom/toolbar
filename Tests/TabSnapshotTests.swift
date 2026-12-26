@@ -6,12 +6,12 @@ import Testing
 private let outputFolder = ProcessInfo.processInfo.environment["PANEL_SNAPSHOT_DIR"]
 /// `en` : captures en anglais, avec les textes de l'app compilée (build/Build/Products/Debug). À lancer seul
 /// (`-only-testing:ToolbarTests/renderTab(scenario:variant:)`) : le choix vaut pour tout le processus de test.
-private let snapshotLanguage = ProcessInfo.processInfo.environment["PANEL_SNAPSHOT_LANGUAGE"]
+let snapshotLanguage = ProcessInfo.processInfo.environment["PANEL_SNAPSHOT_LANGUAGE"]
 
 /// Hors de l'app, `Bundle.main` est l'outil de test : il est remplacé par l'app compilée, et la langue est posée
 /// dans le domaine des arguments, en mémoire seulement, comme `-AppleLanguages (en)`. Rien n'est écrit sur le disque.
 @MainActor
-private let useSnapshotLanguage: Void = {
+let useSnapshotLanguage: Void = {
     guard let snapshotLanguage else { return }
     let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     guard let app = Bundle(url: root.appending(path: "build/Build/Products/Debug/Toolbar.app")),

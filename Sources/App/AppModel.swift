@@ -6,17 +6,17 @@ final class AppModel {
     private static let refreshInterval: Duration = .seconds(60)
 
     let tab = TabModel()
-    let music = MusicModel(favorites: RadioFavorites(), speaker: SpeakerModel(), player: MacPlayer(), lastfm: LastFMModel())
-    private(set) var panel = PanelState() { didSet { tab.panel = panel } }
+    let music: MusicModel
+    private(set) var panel: PanelState { didSet { tab.panel = panel } }
     private(set) var google = GoogleSession.Status()
-    let notifications = NotificationAccess(notifier: SystemNotifier())
-    let clipboard = ClipboardStore()
-    let shelf = ShelfStore()
-    let notes = NotesModel()
-    @ObservationIgnored let syncedValues = AppSyncedValues()
+    let notifications: NotificationAccess
+    let clipboard: ClipboardStore
+    let shelf: ShelfStore
+    let notes: NotesModel
+    @ObservationIgnored let syncedValues: AppSyncedValues
     let sync: SyncEngine
     let tasks: TasksModel
-    @ObservationIgnored let reminderStore = RemindersTaskStore()
+    @ObservationIgnored let reminderStore: RemindersTaskStore
     @ObservationIgnored let reminders = MeetingReminders()
     @ObservationIgnored private(set) lazy var limitAlerts = LimitAlerts(notifier: notifications.notifier)
     /// Languette affichée : sinon un rappel passe par une notification.
@@ -34,10 +34,25 @@ final class AppModel {
     @ObservationIgnored private var limitsTask: Task<Void, Never>?
     @ObservationIgnored private var lastLimitsAttempt = Date.distantPast
 
-    init() {
-        sync = SyncEngine(notes: notes, synced: syncedValues)
-        let reminders = reminderStore
-        tasks = TasksModel(local: LocalTaskStore(notes: notes), reminders: reminders, requestAccess: { await reminders.requestAccess() })
+    convenience init() {
+        let notes = NotesModel(), synced = AppSyncedValues(), reminders = RemindersTaskStore()
+        self.init(music: MusicModel(favorites: RadioFavorites(), speaker: SpeakerModel(), player: MacPlayer(), lastfm: LastFMModel()),
+                  notifier: SystemNotifier(), clipboard: ClipboardStore(), shelf: ShelfStore(), notes: notes, syncedValues: synced,
+                  sync: SyncEngine(notes: notes, synced: synced),
+                  tasks: TasksModel(local: LocalTaskStore(notes: notes), reminders: reminders, requestAccess: { await reminders.requestAccess() }),
+                  reminderStore: reminders)
+        start()
+    }
+
+    /// Assemble sans rien lancer ni lire : les tests y passent des données fictives.
+    init(panel: PanelState = PanelState(), music: MusicModel, notifier: any Notifier, clipboard: ClipboardStore, shelf: ShelfStore, notes: NotesModel,
+         syncedValues: AppSyncedValues, sync: SyncEngine, tasks: TasksModel, reminderStore: RemindersTaskStore) {
+        (self.panel, self.music, self.clipboard, self.shelf, self.notes) = (panel, music, clipboard, shelf, notes)
+        (self.syncedValues, self.sync, self.tasks, self.reminderStore) = (syncedValues, sync, tasks, reminderStore)
+        notifications = NotificationAccess(notifier: notifier)
+    }
+
+    private func start() {
         Task { [tasks] in await tasks.reload() }
         panel.weather.place = UserDefaults.standard.decoded(WeatherPlace.self, forKey: Self.weatherPlaceKey)
         tab.panel = panel

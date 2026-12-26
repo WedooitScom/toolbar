@@ -3,6 +3,8 @@ import SwiftUI
 struct LastFMSection: View {
     @Bindable var lastfm: LastFMModel
     @State private var key = ""
+    /// Dernière clé enregistrée reprise dans le champ.
+    @State private var loadedKey = ""
     @State private var secret = ""
     /// Synchronisation active : la déconnexion vaut pour tous les Macs.
     var isSynced = false
@@ -45,7 +47,10 @@ struct LastFMSection: View {
         } footer: {
             Text("La clé, le secret et la session sont conservés dans le Trousseau.")
         }
-        .onChange(of: savedKey, initial: true) { _, saved in key = saved }
+        // Rappelé à chaque retour sur l'onglet : une saisie en cours reste.
+        .onChange(of: savedKey, initial: true) { _, saved in
+            if saved != loadedKey { (key, loadedKey) = (saved, saved) }
+        }
     }
 
     private var status: String {

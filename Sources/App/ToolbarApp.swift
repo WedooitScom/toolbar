@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @ObservationIgnored private var tabController: TabController?
     @ObservationIgnored private var settingsWindow: NSWindow?
+    @ObservationIgnored private var settingsTabs: SettingsTabs?
 
     @ObservationIgnored private lazy var notificationRouter = NotificationRouter { [weak self] in self?.model.open($0) }
 
@@ -53,7 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             refresh: { [model] in Task { await model.refreshEverything() } },
             connectGoogle: { [model] in model.connectGoogle() },
             cancelConnection: { [model] in model.cancelConnection() },
-            openSettings: { [weak self] in self?.openSettings() },
+            openSettings: { [weak self] in self?.openSettings($0) },
             openLink: { if GoogleLinks.isSecure($0) { NSWorkspace.shared.open($0) } },
             copyClip: { [model] in model.clipboard.copy($0, to: .general) },
             revealFile: { NSWorkspace.shared.activateFileViewerSelecting([$0]) },
@@ -84,18 +85,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Fenêtre gérée ici car la scène `Settings` ne peut pas être ouverte depuis un panneau AppKit.
-    func openSettings() {
-        if settingsWindow == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(model: model)))
-            window.title = String(localized: "Réglages de Toolbar")
-            window.styleMask = [.titled, .closable, .resizable]
-            window.isReleasedWhenClosed = false
-            window.center()
-            settingsWindow = window
-        }
+    /// `tab` nil : dernier onglet affiché.
+    func openSettings(_ tab: SettingsTab? = nil) {
+        let tabs = settingsTabs ?? SettingsTabs(model: model)
+        settingsTabs = tabs
+        if let tab { tabs.select(tab) }
+        let window = settingsWindow ?? tabs.makeWindow()
+        settingsWindow = window
         NSApp.activate()
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        window.makeKeyAndOrderFront(nil)
         // Visible même si macOS refuse d'activer l'app.
-        settingsWindow?.orderFrontRegardless()
+        window.orderFrontRegardless()
     }
 }

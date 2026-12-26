@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Réglages > Tâches : Rappels d'Apple ou liste Toolbar, et la liste Rappels utilisée.
+/// Réglages > Volets > Tâches : Rappels d'Apple ou liste Toolbar, et la liste Rappels utilisée.
 struct TasksSection: View {
     @Bindable var tasks: TasksModel
     let reminders: RemindersTaskStore
