@@ -220,6 +220,17 @@
         }
       }
     },
+    "%lld éléments choisis : glissez-en un pour les emporter tous.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld items selected: drag one to take them all."
+          }
+        }
+      }
+    },
     "%lld, maximum %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -502,6 +513,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invalid speaker address."
+          }
+        }
+      }
+    },
+    "Afficher dans le Finder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
           }
         }
       }
@@ -1617,6 +1639,17 @@
         }
       }
     },
+    "Dossier": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder"
+          }
+        }
+      }
+    },
     "Déconnecté de ce Mac, mais Google n’a pas confirmé la révocation. Vous pouvez retirer l’accès depuis votre compte Google.": {
       "extractionState": "manual",
       "localizations": {
@@ -1668,6 +1701,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open the Toolbar tab"
+          }
+        }
+      }
+    },
+    "Déposez ici des fichiers ou des dossiers, puis faites-les glisser vers une autre app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop files or folders here, then drag them into another app."
           }
         }
       }
@@ -1947,6 +1991,17 @@
         }
       }
     },
+    "Faites glisser vers une autre app. Double-clic pour ouvrir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag into another app. Double-click to open."
+          }
+        }
+      }
+    },
     "Favoris de l’enceinte": {
       "extractionState": "manual",
       "localizations": {
@@ -2064,6 +2119,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep open"
+          }
+        }
+      }
+    },
+    "Glissez vers une autre app. ⌘-clic pour en choisir plusieurs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag into another app. ⌘-click to select several."
           }
         }
       }
@@ -2442,6 +2508,17 @@
         }
       }
     },
+    "Les fichiers restent à leur place : l’étagère ne garde que leur adresse.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files stay where they are: the shelf only keeps their location."
+          }
+        }
+      }
+    },
     "Les notes enregistrées sont illisibles. Le fichier est conservé, rien n’est écrasé.": {
       "extractionState": "manual",
       "localizations": {
@@ -2581,6 +2658,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "The speaker rejected the request (error %lld)."
+          }
+        }
+      }
+    },
+    "L’étagère garde l’adresse des fichiers, jamais une copie : retirer un élément ne supprime pas le fichier. Elle reste propre à ce Mac.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shelf keeps the location of files, never a copy: removing an item never deletes the file. It stays on this Mac."
           }
         }
       }
@@ -3087,6 +3175,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opens the event in Google Calendar"
+          }
+        }
+      }
+    },
+    "Ouvrir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
           }
         }
       }
@@ -3671,6 +3770,17 @@
         }
       }
     },
+    "Retirer un élément après l’avoir déposé dans une autre app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove an item after dropping it into another app"
+          }
+        }
+      }
+    },
     "Rien en lecture": {
       "extractionState": "manual",
       "localizations": {
@@ -4239,6 +4349,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clear all"
+          }
+        }
+      }
+    },
+    "Tout retirer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove All"
           }
         }
       }
@@ -4855,6 +4976,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pin"
+          }
+        }
+      }
+    },
+    "Étagère": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shelf"
+          }
+        }
+      }
+    },
+    "Étagère, %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shelf, %lld"
           }
         }
       }

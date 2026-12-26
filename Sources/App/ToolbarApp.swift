@@ -49,13 +49,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = notificationRouter
         model.isTabVisible = { [weak self] in self?.isTabVisible ?? false }
-        let controller = TabController(model: model.tab, music: model.music, clipboard: model.clipboard, notes: model.notes, tasks: model.tasks, actions: PanelActions(
+        let controller = TabController(model: model.tab, music: model.music, clipboard: model.clipboard, shelf: model.shelf, notes: model.notes, tasks: model.tasks, actions: PanelActions(
             refresh: { [model] in Task { await model.refreshEverything() } },
             connectGoogle: { [model] in model.connectGoogle() },
             cancelConnection: { [model] in model.cancelConnection() },
             openSettings: { [weak self] in self?.openSettings() },
             openLink: { if GoogleLinks.isSecure($0) { NSWorkspace.shared.open($0) } },
             copyClip: { [model] in model.clipboard.copy($0, to: .general) },
+            revealFile: { NSWorkspace.shared.activateFileViewerSelecting([$0]) },
+            openFile: { NSWorkspace.shared.open($0) },
             copyNote: { [model] in model.notes.copyAll(to: .general) },
             exportNotes: { [weak self] in self?.exportNotes() }))
         controller.isVisible = isTabVisible

@@ -4,7 +4,7 @@
 
 **Everything I check during the day, in a glass tab on the edge of the screen.**
 
-Claude and ChatGPT limits · Gmail · Calendar · Weather · Web radio and KEF speakers · Clipboard · Notes · Tasks
+Claude and ChatGPT limits · Gmail · Calendar · Weather · Web radio and KEF speakers · Clipboard · File shelf · Notes · Tasks
 
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-black?logo=apple)
 ![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
@@ -35,6 +35,7 @@ The menu bar always shows what matters most: the track that's playing and where 
 | 🌤️ **Weather** | Current conditions, the next few hours and three days ahead, from Open-Meteo. |
 | 🎵 **Music** | Web radio on the Mac or on KEF LS50 Wireless II speakers, current track, artist photo, and scrobbling to Last.fm. |
 | 📋 **Clipboard** | Your last 20 copies: text, images and files. Passwords copied from a password manager are skipped. |
+| 🗂️ **Shelf** | Drag files onto the edge of the screen, then drag them out into another app, one or several at once. The shelf only keeps where the files are, never a copy, and stays on this Mac. |
 | 📝 **Notes** | Quick plain-text notes in the spirit of Tot, encrypted on disk. |
 | ✅ **Tasks** | Your Apple Reminders list, or a list of Toolbar's own. |
 | 🔄 **Sync** | Notes, tasks and settings shared between your Macs through iCloud Drive, end-to-end encrypted with a passphrase. |

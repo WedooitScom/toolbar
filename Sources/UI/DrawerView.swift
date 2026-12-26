@@ -6,6 +6,7 @@ struct DrawerView: View {
     let model: TabModel
     let music: MusicModel
     var clipboard: ClipboardStore?
+    var shelf: ShelfStore?
     var notes: NotesModel?
     var tasks: TasksModel?
     let actions: PanelActions
@@ -33,6 +34,7 @@ struct DrawerView: View {
         case .agenda: String(localized: "Calendrier")
         case .music: String(localized: "Musique")
         case .clipboard: String(localized: "Presse-papiers")
+        case .shelf: String(localized: "Étagère")
         case .notes: String(localized: "Notes")
         case .tasks: String(localized: "Tâches")
         }
@@ -77,6 +79,8 @@ struct DrawerView: View {
             MusicDetail(music: music)
         case .clipboard:
             if let clipboard { ClipboardDetail(store: clipboard, copy: actions.copyClip) }
+        case .shelf:
+            if let shelf { ShelfDetail(store: shelf, tab: model, actions: actions) }
         case .notes:
             if let notes { NotesDetail(model: notes, tab: model, actions: actions) }
         case .tasks:

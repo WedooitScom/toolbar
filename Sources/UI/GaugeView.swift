@@ -6,6 +6,7 @@ struct GaugeView: View {
     let panel: PanelState
     let music: MusicModel
     var clipboard: ClipboardStore?
+    var shelf: ShelfStore?
     var notes: NotesModel?
     var tasks: TasksModel?
     let isOpen: Bool
@@ -78,6 +79,7 @@ struct GaugeView: View {
         case .agenda: "calendar"
         case .music: "music.note"
         case .clipboard: clipboard?.isPaused == true ? "pause.circle" : "doc.on.clipboard"
+        case .shelf: "tray"
         case .notes: "note.text"
         case .tasks: "checklist"
         }
@@ -93,6 +95,7 @@ struct GaugeView: View {
         case .agenda: googleValue(panel.agenda) { $0.next.map { Format.shortWhen($0) } ?? "—" }
         case .music: music.active == nil ? "—" : music.mac.isPlaying ? "Mac" : "KEF"
         case .clipboard: clipboard.map { $0.isPaused ? String(localized: "Pause") : $0.items.isEmpty ? "—" : Format.compact($0.items.count) } ?? "—"
+        case .shelf: shelf.map { $0.items.isEmpty ? "—" : Format.compact($0.items.count) } ?? "—"
         case .notes: notes.map { Format.compact($0.notes.count) } ?? "—"
         case .tasks: tasks.map { $0.open.isEmpty ? "—" : Format.compact($0.open.count) } ?? "—"
         }
@@ -135,6 +138,7 @@ struct GaugeView: View {
         } ?? String(localized: "Musique, rien en lecture")
         case .clipboard: clipboard?.isPaused == true ? String(localized: "Presse-papiers, en pause")
                                                      : String(localized: "Presse-papiers, \(clipboard?.items.count ?? 0) copies récentes")
+        case .shelf: String(localized: "Étagère, \(shelf?.items.count ?? 0)")
         case .notes: String(localized: "Notes, \(notes?.notes.count ?? 0)")
         case .tasks: String(localized: "Tâches, \(tasks?.open.count ?? 0) à faire")
         }

@@ -5,6 +5,8 @@ enum Theme {
     // Dimensions
     static let notchSize = CGSize(width: 11, height: 30)
     static let dotDiameter: CGFloat = 4
+    /// Bande de dépôt au bord de l'écran, pendant un glisser de fichiers : un peu plus large que l'encoche.
+    static let dropZoneWidth: CGFloat = 14
     static let tabWidth: CGFloat = 66
     static let tabPadding: CGFloat = 14
     static let cellHeight: CGFloat = 66

@@ -29,6 +29,8 @@ final class TabModel {
     private(set) var isEditing = false
     /// Dernier élément survolé ou ouvert : le volet sort en face de lui.
     private var anchorItem: TabItem?
+    /// Glisser de fichiers en cours, vers l'étagère ou depuis elle : ni repli, ni changement de volet au survol.
+    @ObservationIgnored private(set) var isDragging = false
 
     @ObservationIgnored var onExpansionChange: (Bool) -> Void = { _ in }
     /// Déploiement, repli ou changement de volet : les sources s'adaptent à ce qui est visible.
@@ -37,6 +39,8 @@ final class TabModel {
     @ObservationIgnored var onEditingChange: (Bool) -> Void = { _ in }
     /// Fin de la saisie : les changements distants mis de côté peuvent être appliqués.
     @ObservationIgnored var onEditingEnd: () -> Void = {}
+    /// Fin d'un glisser : la position du pointeur décide alors du repli.
+    @ObservationIgnored var onDragEnd: () -> Void = {}
     @ObservationIgnored private let delays: Delays
     @ObservationIgnored private var hasNewPeriod = false
     @ObservationIgnored private var hasJustExpanded = false
@@ -66,6 +70,26 @@ final class TabModel {
         hasJustExpanded = true
         onExpansionChange(true)
         onVisibleContentChange()
+    }
+
+    /// Fichiers amenés sur le bord de l'écran : déploie tout de suite sur l'Étagère, sans délai de survol,
+    /// et reste ouvert jusqu'à la fin du glisser.
+    func receiveDrag() {
+        beginDrag()
+        expand()
+        if openItem != .shelf { open(.shelf) }
+    }
+
+    func beginDrag() {
+        isDragging = true
+        cancelCollapse()
+        cancelOpening()
+    }
+
+    func endDrag() {
+        guard isDragging else { return }
+        isDragging = false
+        onDragEnd()
     }
 
     /// Déploie sans prendre le focus ni le pointeur, sur le Calendrier, maintenu ouvert comme épinglé.
@@ -103,6 +127,7 @@ final class TabModel {
         cancelOpening()
         isExpanded = false
         isPinned = false
+        isDragging = false
         reminder = nil
         openItem = nil
         onExpansionChange(false)
@@ -131,7 +156,7 @@ final class TabModel {
         awaitsPointer = false
         hasNewPeriod = false
         // Épinglé, seul un clic change de volet.
-        if !isPinned, !isEditing, let index = layout.index(at: point, in: size), TabItem.allCases[index] != openItem {
+        if !isPinned, !isEditing, !isDragging, let index = layout.index(at: point, in: size), TabItem.allCases[index] != openItem {
             let item = TabItem.allCases[index]
             if openItem == nil, anchorItem != item { anchorItem = item }
             scheduleOpening(item)
@@ -142,7 +167,7 @@ final class TabModel {
     }
 
     private func scheduleCollapse() {
-        guard !isPinned, !isEditing, !awaitsPointer, collapseTask == nil else { return }
+        guard !isPinned, !isEditing, !isDragging, !awaitsPointer, collapseTask == nil else { return }
         let delay = hasNewPeriod ? delays.collapseAfterPeriodChange : delays.collapse
         collapseTask = Task { [weak self] in
             guard (try? await Task.sleep(for: delay)) != nil else { return }

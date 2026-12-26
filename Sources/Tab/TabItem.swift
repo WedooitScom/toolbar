@@ -1,6 +1,6 @@
 /// Une entrée de la pile. Les données viennent de `PanelState` et de `MusicModel`.
 enum TabItem: CaseIterable, Identifiable, Sendable {
-    case claude, codex, weather, mail, agenda, music, clipboard, notes, tasks
+    case claude, codex, weather, mail, agenda, music, clipboard, shelf, notes, tasks
 
     var id: Self { self }
 

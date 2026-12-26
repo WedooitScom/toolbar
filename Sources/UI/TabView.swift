@@ -5,6 +5,7 @@ struct TabView: View {
     let music: MusicModel
     let actions: PanelActions
     var clipboard: ClipboardStore?
+    var shelf: ShelfStore?
     var notes: NotesModel?
     var tasks: TasksModel?
     /// nil : choisie selon macOS et les réglages d'accessibilité.
@@ -44,8 +45,9 @@ struct TabView: View {
                     dot(size)
                     stack(size)
                     if let item = model.openItem {
-                        DrawerView(item: item, model: model, music: music, clipboard: clipboard, notes: notes, tasks: tasks, actions: actions)
+                        DrawerView(item: item, model: model, music: music, clipboard: clipboard, shelf: shelf, notes: notes, tasks: tasks, actions: actions)
                             .legibleOnGlass()
+                            .shelfDrop(item == .shelf ? shelf : nil)
                             .frame(width: Theme.drawerWidth)
                             .fixedSize(horizontal: false, vertical: true)
                             .onGeometryChange(for: CGFloat.self, of: \.size.height) { model.drawerHeight = $0 }
@@ -79,8 +81,10 @@ struct TabView: View {
     private func stack(_ size: CGSize) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(TabItem.allCases.enumerated()), id: \.element) { index, item in
-                GaugeView(item: item, panel: model.panel, music: music, clipboard: clipboard, notes: notes, tasks: tasks, isOpen: item == model.openItem) { model.open(item) }
+                GaugeView(item: item, panel: model.panel, music: music, clipboard: clipboard, shelf: shelf, notes: notes, tasks: tasks, isOpen: item == model.openItem) { model.open(item) }
                     .frame(width: Theme.tabWidth, height: Theme.cellHeight)
+                    // Fichiers glissés sur la pastille : son volet s'ouvre tout de suite.
+                    .shelfDrop(item == .shelf ? shelf : nil) { if $0, model.openItem != .shelf { model.open(.shelf) } }
                 if TabItem.separators.contains(index) {
                     Capsule().fill(Theme.separator)
                         .frame(width: 24, height: 1)

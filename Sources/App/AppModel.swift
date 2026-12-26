@@ -11,6 +11,7 @@ final class AppModel {
     private(set) var google = GoogleSession.Status()
     let notifications = NotificationAccess(notifier: SystemNotifier())
     let clipboard = ClipboardStore()
+    let shelf = ShelfStore()
     let notes = NotesModel()
     @ObservationIgnored let syncedValues = AppSyncedValues()
     let sync: SyncEngine
@@ -88,6 +89,8 @@ final class AppModel {
         // Ouverture du volet Notes : les changements des autres Macs sont relus.
         if tab.openItem == .notes, !tab.isEditing { sync.schedule(after: .zero) }
         if tab.openItem == .tasks, !tab.isEditing { Task { await tasks.reload() } }
+        // Un fichier a pu être déplacé ou supprimé depuis la dernière ouverture.
+        if tab.openItem == .shelf { shelf.refresh() }
         if tab.isExpanded {
             refreshLimits(ifOlderThan: 60)
             // Un mail lu dans le navigateur disparaît à la réouverture.

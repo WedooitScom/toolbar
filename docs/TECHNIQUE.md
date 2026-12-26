@@ -9,6 +9,7 @@ App macOS pour un usage personnel : une languette de verre au bord droit de l'é
 - Calendrier : événement en cours et 5 prochains de l'agenda principal, avec leur lien et « Rejoindre » pour une visio ;
 - Musique : webradios sur ce Mac ou sur les enceintes KEF LS50 Wireless II, morceau en cours, photo de l'artiste et envoi à Last.fm ;
 - Presse-papiers : les 20 dernières copies (texte, images, fichiers), à recopier d'un clic ;
+- Étagère : des fichiers posés au bord de l'écran, à reprendre dans une autre app ;
 - Notes : des notes de texte brut, chiffrées, pour garder des choses sous la main (comme Tot) ;
 - Tâches : la liste Rappels d'Apple, ou une liste propre à Toolbar.
 
@@ -22,6 +23,7 @@ Elle prévient aussi quand une limite Claude ou Codex approche, et se déploie s
 - **Pastille** : la survoler ou cliquer dessus ouvre son volet. L'épingle le garde ouvert ; sinon tout se replie peu après la sortie du pointeur.
 - **Musique** : le volet montre le morceau, puis la sortie « Ce Mac » ou « KEF » avec ses commandes. Par défaut, lancer une sortie arrête l'autre. Les touches média pilotent la radio du Mac.
 - **Presse-papiers** : un clic sur une copie la remet dans le presse-papiers (« Copié »), puis ⌘V pour la coller : coller à votre place exigerait l'autorisation Accessibilité. Épingle, suppression, « Tout effacer » et pause dans le volet.
+- **Étagère** : glisser des fichiers ou des dossiers sur le bord droit de l'écran (encoche comprise) déploie aussitôt la languette sur l'Étagère, qui reste ouverte jusqu'à la fin du glisser ; on les dépose sur la pastille, sur le volet ou sur le bord lui-même. Le badge donne le nombre d'éléments. Chaque ligne montre l'icône du Finder, le nom et la taille (le type pour un dossier), ou « Introuvable » si le fichier a été déplacé, renommé ou supprimé depuis. Faire glisser une ligne vers une autre app y dépose le fichier ; ⌘-clic ou Maj-clic en choisit plusieurs, emportés ensemble. Vers le Finder, le fichier est copié, jamais déplacé. Double-clic ou « Ouvrir » l'ouvre ; loupe : « Afficher dans le Finder » ; « × » et « Tout retirer » le retirent de l'étagère sans toucher au fichier. Réglage « Retirer un élément après l’avoir déposé dans une autre app », désactivé par défaut.
 - **Notes** : une pastille de couleur par note (cerclée : la note active, vide : note vide), « + » pour en créer. Cliquer dans le texte donne le clavier à la languette, qui reste ouverte tant que vous tapez ; Échap ou le repli le rend à l'app d'avant. Dans le texte : ⌘N nouvelle note, ⌘1 à ⌘9 pour changer de note, ⌘Z / ⇧⌘Z, ⌘V colle en texte brut. Clic droit ou appui long sur une pastille : vider ou supprimer (confirmation si la note n'est pas vide). En bas : « Copier tout », nombre de caractères, « Exporter en texte », supprimer. Enregistrement 0,5 s après la frappe et au repli. Aucune correction ni substitution automatique.
 - **Tâches** : le champ du haut ajoute une tâche avec Entrée (la languette prend le clavier le temps de la saisie). Cocher la termine : elle reste un instant, puis passe dans « Terminées » (les 20 dernières, repliables). Échéance en rouge si elle est dépassée. Double-clic pour renommer, clic droit pour supprimer, glisser pour réordonner (liste Toolbar seulement : Rappels n'a pas d'ordre manuel accessible). L'accès à Rappels n'est demandé qu'au clic sur « Activer », dans le volet ou les réglages ; refusé, la liste Toolbar prend le relais.
 - **Rappel avant réunion** : 5 minutes avant un événement (délai réglable), la languette s'ouvre sur le Calendrier sans prendre le focus, avec « Rejoindre » s'il y a une visio. Elle se replie après « Rejoindre » ou « Ignorer », sinon 5 minutes après le début.
@@ -96,6 +98,7 @@ Quatre vérifications sont ignorées par défaut et s'activent par une variable 
 - **Notifications** : l'autorisation n'est demandée qu'en activant une alerte dans les réglages. Refusée, elle se rétablit dans Réglages Système > Notifications ; le bouton des réglages y mène.
 - **Rappels** : à partir des événements horaires de l'agenda principal (ni journées entières, ni annulés, ni déclinés), option « Seulement les événements avec visio ». Une minuterie attend l'instant du prochain rappel, recalculée à chaque lecture de l'agenda, au réveil et au changement d'heure ou de fuseau. Un événement n'est rappelé qu'une fois, sauf s'il est déplacé. Languette masquée : une notification à la place, si elles sont autorisées.
 - **Presse-papiers** : son compteur de changements est lu toutes les 0,5 seconde, sur une file à faible priorité ; le contenu n'est lu qu'après un changement. Jamais enregistrés : les contenus marqués confidentiels, éphémères ou automatiques (conventions nspasteboard.org, 1Password), les copies faites dans 1Password, Bitwarden, Dashlane, KeePassXC, Mots de passe ou Trousseau d'accès, celles des apps exclues dans les réglages et celles de Toolbar. Au-delà de 100 Ko de texte ou 5 Mo d'image, une copie est ignorée. Une copie identique remonte en tête.
+- **Étagère** : languette repliée, seuls les glisser des autres apps sont observés (moniteur global de `leftMouseDragged` et `leftMouseUp`, sans autorisation Accessibilité). Un glisser est reconnu au changement du compteur du presse-papiers de glisser, dont seuls les types sont lus ; s'il annonce des fichiers, une bande de dépôt presque transparente, de 14 points de large et haute comme la languette déployée, apparaît au bord droit jusqu'au relâchement. Les adresses ne sont lues qu'au dépôt. Un élément déjà présent remonte en tête au lieu d'être doublé. L'état des fichiers est relu à l'ouverture du volet, après un dépôt et après un glisser.
 - **KEF** : API HTTP locale de l'enceinte, `192.168.68.77` par défaut. Languette ouverte, elle est interrogée toutes les 30 secondes, ou 2 secondes quand ses commandes sont affichées. Languette repliée : toutes les 15 secondes si elle joue et que ses écoutes vont à Last.fm, toutes les 5 minutes si elle ne joue pas ; sans cet envoi, toutes les 2 minutes tant qu'elle joue et que le badge est actif, sinon jamais. Le volume est plafonné à 70. macOS demande l'accès au réseau local à la première utilisation.
 - **Titres des radios** : service Radioplayer pour Classic 21 et bel RTL Génération 80 90, page « C'était quoi ce titre » de RFM. Ces services publics ne sont pas documentés et peuvent changer ; en cas d'échec, seul le nom de la radio s'affiche. Environ une requête par morceau. Pour les autres radios, le texte du flux sert si un catalogue confirme le morceau.
 - **Photo, album, année** : Deezer, puis iTunes. Seuls l'artiste et le titre sont envoyés. Sans correspondance exacte : les initiales.
@@ -117,6 +120,7 @@ Quatre vérifications sont ignorées par défaut et s'activent par une variable 
 - Une sauvegarde Time Machine des notes restaurée sur un autre Mac est illisible : la clé reste dans le Trousseau de ce Mac. Pour garder une copie lisible, utilisez « Exporter en texte » (fichier en clair, à protéger vous-même), ou la synchronisation.
 - Sans compte développeur payant, ni CloudKit ni entitlement iCloud : la synchronisation passe par un fichier d'iCloud Drive. Elle suit le rythme d'iCloud Drive, de quelques secondes à quelques minutes.
 - Last.fm : sur une même KEF suivie par deux Macs, l'annonce « en cours » peut partir des deux avant que le fichier synchronisé n'arrive ; l'écoute, elle, n'est envoyée qu'une fois.
+- Étagère : seul le chemin est gardé. Un fichier déplacé ou renommé n'est pas suivi : il s'affiche « Introuvable », et revient s'il est remis à sa place. L'app qui reçoit un fichier choisit de le copier ou d'y faire un lien ; Toolbar n'autorise jamais le déplacement. Icône du Finder, sans vignette QuickLook.
 - Seul l'agenda principal est lu. Les événements déclinés et les lieux de travail sont ignorés.
 
 ## Données conservées
@@ -126,6 +130,7 @@ Quatre vérifications sont ignorées par défaut et s'activent par une variable 
 - Préférences de l'app : langue (`AppleLanguages`, absente pour « Système »), apparence, ville, adresse de l'enceinte, radios favorites, musique, interrupteurs Last.fm.
 - `~/Library/Application Support/com.nicolasdeloyer.toolbar/lastfm-queue.json` : écoutes pas encore acceptées par Last.fm. Le fichier n'existe que si la file n'est pas vide.
 - Préférences : réglages des alertes et des rappels, fenêtre de la dernière alerte de limite, clés « identifiant|début » des rappels montrés depuis un jour, apps exclues du presse-papiers.
+- `~/Library/Application Support/com.nicolasdeloyer.toolbar/shelf.json` : chemins et dates de dépôt des éléments de l'étagère, jamais leur contenu, 0600. Le fichier n'existe que si l'étagère n'est pas vide. Préférences : « Retirer après dépôt » (`shelf.removeAfterDrop`).
 - Historique du presse-papiers : en mémoire seulement par défaut. Avec « Conserver après redémarrage » : `~/Library/Application Support/com.nicolasdeloyer.toolbar/clipboard/history.json`, lisible par vous seul (0600, dossier 0700), protégé quand le Mac est verrouillé. Désactiver l'option efface le dossier.
 - Trousseau, élément « Toolbar – Google » : ID client, code secret et jeton de renouvellement Google.
 - Trousseau, élément « Toolbar – Last.fm » : clé API, secret et session.
@@ -150,7 +155,7 @@ Désactivée par défaut. Réglages > Synchronisation : phrase secrète tapée d
 | Radios favorites, badge musique, interrupteurs Last.fm | Ouverture de session |
 | Transparence et couleur du verre, ville météo | Autorisation de notifier |
 | Seuils et interrupteurs des alertes (Claude et Codex), rappels de réunion | Historique du presse-papiers, conservation et pause |
-| Apps exclues du presse-papiers | File d'envoi Last.fm |
+| Apps exclues du presse-papiers | File d'envoi Last.fm, étagère et son réglage |
 | Connexion Google (ID client, secret, jeton) | Accès à Rappels, liste Rappels et source des tâches |
 | Connexion Last.fm (clé, secret, session) | Chemin de `claude`, affichage de la languette |
 
@@ -172,12 +177,13 @@ Last.fm : chaque écoute n'est envoyée que par un Mac. Le Mac qui joue la radio
 - `Sources/Audio` : radios et favoris ; `MacPlayer` ; `KefClient` et `SpeakerModel`, propres à l'enceinte.
 - `Sources/Alerts` : notifications, alertes de limite et minuterie des rappels.
 - `Sources/Clipboard` : historique, filtres et surveillance du presse-papiers.
+- `Sources/Shelf` : étagère (`ShelfStore`), son fichier et la lecture des fichiers glissés.
 - `Sources/Music` : `MusicModel` réunit les deux sorties ; titres, photos, mesure du temps d'écoute, touches média.
 - `Sources/LastFM` : client, Trousseau, file d'attente et compte.
 - `Sources/Notes` : notes chiffrées (`NotesVault`) et modèle du volet.
 - `Sources/Tasks` : tâches, Rappels (EventKit) et liste Toolbar.
 - `Sources/Sync` : chiffrement par phrase secrète, fusion, dossier iCloud Drive et moteur de synchronisation.
 - `Sources/App` : modèle de l'app, menu et `PanelState`, l'ensemble des données affichées.
-- `Sources/Tab` : languette. Contenu de la pile, contour (dessin et zone cliquable), interactions, fenêtres.
+- `Sources/Tab` : languette. Contenu de la pile, contour (dessin et zone cliquable), interactions, fenêtres, bande de dépôt (`DropZone.swift`).
 - `Sources/UI` : vues. `Theme.swift` regroupe dimensions, couleurs et typographie.
 - `App/Localizable.xcstrings` : textes de l'interface, clés en français (langue de développement), traductions anglaises ; `App/InfoPlist.xcstrings` : demandes d'autorisation. Le code de `Sources` utilise `Text("…")` et `String(localized: "…")`, résolus dans l'app ; hors de l'app (tests), la clé française s'affiche. Un texte ajouté doit l'être aussi au catalogue : `LocalizationTests` vérifie que chaque clé a sa traduction.

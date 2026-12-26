@@ -52,6 +52,9 @@ struct PanelActions {
     var openLink: (URL) -> Void = { _ in }
     /// Recopie un élément de l'historique dans le presse-papiers général.
     var copyClip: (UUID) -> Void = { _ in }
+    /// Étagère : « Afficher dans le Finder » et « Ouvrir ».
+    var revealFile: (URL) -> Void = { _ in }
+    var openFile: (URL) -> Void = { _ in }
     /// « Copier tout » de la note active.
     var copyNote: () -> Void = {}
     /// Panneau d'enregistrement standard, texte brut.

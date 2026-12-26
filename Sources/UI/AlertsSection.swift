@@ -157,3 +157,17 @@ struct ClipboardSection: View {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 }
+
+struct ShelfSection: View {
+    @Bindable var store: ShelfStore
+
+    var body: some View {
+        Section {
+            Toggle("Retirer un élément après l’avoir déposé dans une autre app", isOn: $store.removesAfterDrop)
+        } header: {
+            Text("Étagère")
+        } footer: {
+            Text("L’étagère garde l’adresse des fichiers, jamais une copie : retirer un élément ne supprime pas le fichier. Elle reste propre à ce Mac.")
+        }
+    }
+}

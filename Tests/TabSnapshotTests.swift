@@ -114,7 +114,7 @@ private func sampleMusic(_ scenario: String = "") -> MusicModel {
 }
 
 @MainActor
-private func window(_ model: TabModel, music: MusicModel = sampleMusic(), clipboard: ClipboardStore? = nil, notes: NotesModel? = nil, tasks: TasksModel? = nil, backdrop: String? = nil,
+private func window(_ model: TabModel, music: MusicModel = sampleMusic(), clipboard: ClipboardStore? = nil, shelf: ShelfStore? = nil, notes: NotesModel? = nil, tasks: TasksModel? = nil, backdrop: String? = nil,
                     material: SurfaceMaterial? = nil, appearance: GlassAppearance? = nil) -> NSWindow {
     let root = ZStack {
         switch backdrop {
@@ -125,7 +125,7 @@ private func window(_ model: TabModel, music: MusicModel = sampleMusic(), clipbo
             Text(String(repeating: "Fenêtre chargée de texte. ", count: 130)).font(.system(size: 13)).foregroundStyle(.black)
         default: Color.clear
         }
-        TabView(model: model, music: music, actions: PanelActions(), clipboard: clipboard, notes: notes, tasks: tasks, material: material, appearance: appearance)
+        TabView(model: model, music: music, actions: PanelActions(), clipboard: clipboard, shelf: shelf, notes: notes, tasks: tasks, material: material, appearance: appearance)
     }
     _ = NSApplication.shared
     let window = EdgePanel()
@@ -157,6 +157,19 @@ private func sampleClipboard() -> ClipboardStore {
     store.add(.text("Un paragraphe fictif assez long pour montrer que le texte est tronqué après deux lignes dans le volet du presse-papiers."),
               source: "Safari", now: now.addingTimeInterval(-60))
     return store
+}
+
+/// Étagère fictive : des fichiers créés dans un dossier temporaire, dont un supprimé aussitôt (introuvable).
+@MainActor
+private func sampleShelf(_ scenario: String, in folder: ShelfFolder) -> ShelfStore {
+    let shelf = ShelfStore(defaults: MemoryDefaults(), storage: nil)
+    guard scenario != "etagere-vide" else { return shelf }
+    let gone = folder.file("Ancien devis fictif.pdf")
+    shelf.add([gone])
+    try? FileManager.default.removeItem(at: gone)
+    shelf.add([folder.folder("Projet fictif"), folder.file("Photo de vacances fictive.jpg", bytes: 2_400_000)])
+    shelf.add([folder.file("Rapport fictif au nom assez long pour être tronqué.pdf", bytes: 245_000)])
+    return shelf
 }
 
 /// Notes fictives. « illisibles » : fichier abîmé dans un dossier temporaire, clé simulée.
@@ -206,7 +219,7 @@ private func sampleTasks(_ scenario: String) async -> TasksModel {
 @MainActor
 @Test(.enabled(if: outputFolder != nil),
       arguments: ["replie", "languette", "claude", "claude-indisponible", "chatgpt", "chatgpt-reinitialise", "chatgpt-absent", "gmail", "gmail-lu", "gmail-expire", "calendrier",
-                  "meteo", "meteo-sans-ville", "presse-papiers", "presse-papiers-vide", "presse-papiers-plein", "notes", "notes-illisibles", "taches", "taches-activer", "rappel", "rappel-sans-visio", "mac", "mac-arret", "mac-initiales", "mac-sans-titre", "kef", "kef-tv", "kef-veille", "kef-injoignable", "kef-refus"],
+                  "meteo", "meteo-sans-ville", "presse-papiers", "presse-papiers-vide", "presse-papiers-plein", "etagere", "etagere-vide", "notes", "notes-illisibles", "taches", "taches-activer", "rappel", "rappel-sans-visio", "mac", "mac-arret", "mac-initiales", "mac-sans-titre", "kef", "kef-tv", "kef-veille", "kef-injoignable", "kef-refus"],
       ["clair", "sombre", "charge", "opaque", "contraste", "bleu", "jaune"])
 func renderTab(scenario: String, variant: String) async throws {
     useSnapshotLanguage
@@ -242,6 +255,7 @@ func renderTab(scenario: String, variant: String) async throws {
     case "gmail", "gmail-lu", "gmail-expire": .mail
     case "calendrier", "rappel", "rappel-sans-visio": .agenda
     case "presse-papiers", "presse-papiers-vide", "presse-papiers-plein": .clipboard
+    case "etagere", "etagere-vide": .shelf
     case "notes", "notes-illisibles": .notes
     case "taches", "taches-activer": .tasks
     case "meteo", "meteo-sans-ville": .weather
@@ -262,14 +276,17 @@ func renderTab(scenario: String, variant: String) async throws {
     // Premier rendu pour mesurer le volet, second directement dans l'état final.
     let notes = sampleNotes(scenario)
     let tasks = await sampleTasks(scenario)
-    _ = window(model, music: music, clipboard: clipboard, notes: notes, tasks: tasks)
+    let files = ShelfFolder()
+    defer { files.remove() }
+    let shelf = sampleShelf(scenario, in: files)
+    _ = window(model, music: music, clipboard: clipboard, shelf: shelf, notes: notes, tasks: tasks)
     try await Task.sleep(for: .milliseconds(50))
     let tint: GlassTint? = switch variant {
     case "bleu": GlassTint(hex: "#2F7BFF")
     case "jaune": GlassTint(hex: "#FFF0A0")
     default: nil
     }
-    let window = window(model, music: music, clipboard: clipboard, notes: notes, tasks: tasks, backdrop: ["clair", "sombre", "charge"].contains(variant) ? variant : "clair",
+    let window = window(model, music: music, clipboard: clipboard, shelf: shelf, notes: notes, tasks: tasks, backdrop: ["clair", "sombre", "charge"].contains(variant) ? variant : "clair",
                         material: variant == "opaque" ? .opaque : .blur, appearance: GlassAppearance(tint: tint))
     if variant == "contraste" { window.appearance = NSAppearance(named: .accessibilityHighContrastDarkAqua) }
     let view = try #require(window.contentView)
@@ -368,5 +385,71 @@ func renderBadge(scenario: String) async throws {
     for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] { panel.sendEvent(try event(type, row)) }
     try await Task.sleep(for: .milliseconds(100))
     #expect(opened == [target])
+    #expect(!panel.isKeyWindow)
+}
+
+/// Fichiers amenés sur la bande de dépôt : la languette s'ouvre sur l'Étagère, le dépôt y range les fichiers.
+@MainActor
+@Test func dropZoneOpensShelfAndKeepsFiles() async throws {
+    let files = ShelfFolder()
+    defer { files.remove() }
+    let model = TabModel()
+    let shelf = ShelfStore(defaults: MemoryDefaults(), storage: nil)
+    let controller = TabController(model: model, music: sampleMusic(), shelf: shelf, actions: PanelActions())
+    let zone = try #require(controller.dropZoneWindow.contentView as? DropZoneView)
+    // Le test ne tient pas de vrai bouton de souris.
+    controller.isMouseButtonDown = { true }
+    // Hors glisser, la bande n'est pas à l'écran.
+    #expect(!controller.dropZoneWindow.isVisible)
+    let info = FakeDraggingInfo(urls: [files.file("a.txt"), files.file("b.txt")])
+    defer { info.discard() }
+    #expect(zone.draggingEntered(info) == .copy)
+    #expect(model.isExpanded && model.openItem == .shelf && model.isDragging)
+    #expect(zone.performDragOperation(info))
+    zone.draggingEnded(info)
+    #expect(!model.isDragging)
+    #expect(shelf.items.map(\.name) == ["a.txt", "b.txt"])
+    #expect(FileManager.default.fileExists(atPath: files.root.appending(path: "a.txt").path))
+}
+
+/// ⌘-clic sur deux lignes, sans focus : le glisser emporte les deux ; une ligne hors sélection part seule.
+@MainActor
+@Test func shelfRowsSelectAndDragWithoutFocus() async throws {
+    let files = ShelfFolder()
+    defer { files.remove() }
+    let model = TabModel()
+    model.panel = samplePanel()
+    let shelf = ShelfStore(defaults: MemoryDefaults(), storage: nil)
+    shelf.add([files.file("a.txt"), files.file("b.txt"), files.file("c.txt")])
+    model.expand()
+    model.open(.shelf)
+    let panel = window(model, shelf: shelf)
+    panel.alphaValue = 0
+    panel.orderFrontRegardless()
+    defer { panel.orderOut(nil) }
+    try await Task.sleep(for: .milliseconds(300))
+    func rows(_ view: NSView) -> [ShelfDragView] { view.subviews.flatMap { [$0 as? ShelfDragView].compactMap(\.self) + rows($0) } }
+    let views = rows(try #require(panel.contentView)).sorted { $0.convert($0.bounds, to: nil).midY > $1.convert($1.bounds, to: nil).midY }
+    try #require(views.count == 3)
+    func click(_ view: NSView, _ flags: NSEvent.ModifierFlags) throws {
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let event = try #require(NSEvent.mouseEvent(with: type, location: view.convert(CGPoint(x: view.bounds.midX, y: view.bounds.midY), to: nil),
+                                                        modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber,
+                                                        context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+            if type == .leftMouseDown { view.mouseDown(with: event) } else { view.mouseUp(with: event) }
+        }
+    }
+    try click(views[0], [])
+    try click(views[2], .command)
+    try await Task.sleep(for: .milliseconds(50))
+    #expect(views[2].handler.dragItems().map(\.url.lastPathComponent) == ["a.txt", "c.txt"])
+    #expect(views[1].handler.dragItems().map(\.url.lastPathComponent) == ["b.txt"])
+    // Déposé dans une autre app, avec « retirer après » : seul l'élément emporté quitte l'étagère.
+    shelf.removesAfterDrop = true
+    views[1].handler.dragBegan()
+    #expect(model.isDragging)
+    views[1].handler.dragEnded([shelf.items[1].id], .copy)
+    #expect(!model.isDragging)
+    #expect(shelf.items.map(\.name) == ["a.txt", "c.txt"])
     #expect(!panel.isKeyWindow)
 }

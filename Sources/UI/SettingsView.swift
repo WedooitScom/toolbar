@@ -20,6 +20,7 @@ struct SettingsView: View {
             AlertsSection(model: model)
             ReminderSection(model: model)
             ClipboardSection(store: model.clipboard)
+            ShelfSection(store: model.shelf)
 
             WeatherSection(model: model)
             MusicSection(music: model.music)
