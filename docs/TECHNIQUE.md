@@ -70,9 +70,10 @@ xcodebuild -project Toolbar.xcodeproj -scheme Toolbar -destination 'platform=mac
 
 Les tests du presse-papiers utilisent un presse-papiers nommé, propre à chaque test : le presse-papiers général n'est ni lu ni modifié. Les notifications passent par un centre simulé : aucune n'est envoyée. Notes et synchronisation utilisent un dossier temporaire (à la place d'iCloud Drive) et un Trousseau en mémoire ; les tâches, un faux magasin Rappels : aucune demande d'accès.
 
-Cinq vérifications sont ignorées par défaut et s'activent par une variable d'environnement placée devant la commande :
+Six vérifications sont ignorées par défaut et s'activent par une variable d'environnement placée devant la commande :
 
 - `TEST_RUNNER_PANEL_SNAPSHOT_DIR=<dossier>` : états de la languette en PNG, avec des données fictives. Le verre natif, composé par macOS, n'y figure pas : un flou de repli le remplace. Avec `TEST_RUNNER_PANEL_SNAPSHOT_LANGUAGE=en` en plus, les captures sont en anglais, avec les textes de l'app compilée en Debug ; à lancer seul (`-only-testing:'ToolbarTests/renderTab(scenario:variant:)'`) ;
+- `TEST_RUNNER_SHOWCASE_DIR=<dossier>` : images de la page GitHub, avec des données fictives. `scripts/showcase.sh` (ffmpeg requis) les rend, assemble `barre.gif`, retire les métadonnées et remplace celles de `docs/images`, sauf `barre-de-menus.png`. À lancer seul (`-only-testing`, voir le script) : le fuseau horaire du processus est changé pour qu'il y soit toujours 10:25 ;
 - `TEST_RUNNER_EDGE_WINDOW_CHECK=1` : vraies fenêtres de la barre, affichées moins d'une seconde ; macOS doit envoyer le pointeur à la bande et à la forme, et à rien d'autre. Aucun clic ;
 - `TEST_RUNNER_TOKEN_LOG_ROOT=<dossier>` : compteurs et durées de lecture sur un dossier de logs ;
 - `TEST_RUNNER_REAL_RADIO_CHECK=1` : vrais flux des trois radios, à volume 0, pendant quelques secondes ;

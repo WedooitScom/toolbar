@@ -22,7 +22,7 @@ private let useSnapshotLanguage: Void = {
 }()
 
 @MainActor
-private func samplePanel() -> PanelState {
+func samplePanel() -> PanelState {
     let now = Date.now
     var panel = PanelState()
     panel.usage = UsageSnapshot(reports: [.today: UsageReport(models: [
@@ -77,7 +77,7 @@ private final class SilentPlayer: StreamPlayer {
 
 /// Musique fictive : aucune requête ne sort du test, aucun son, aucun visage réel.
 @MainActor
-private func sampleMusic(_ scenario: String = "") -> MusicModel {
+func sampleMusic(_ scenario: String = "") -> MusicModel {
     let speaker = SpeakerModel {
         KefClient(host: "enceinte.test", send: FakeSpeaker.send(
             source: scenario == "kef-veille" ? "standby" : scenario == "kef-tv" ? "tv" : "wifi",
@@ -120,9 +120,24 @@ private func sampleMusic(_ scenario: String = "") -> MusicModel {
     return music
 }
 
+/// SwiftUI rend certains textes à la définition de l'écran : une capture agrandie demande la sienne.
+private final class ScaledWindow: NSWindow {
+    private let scale: CGFloat
+    override var backingScaleFactor: CGFloat { scale }
+
+    init(scale: CGFloat) {
+        self.scale = scale
+        super.init(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: true)
+        isOpaque = false
+        backgroundColor = .clear
+        isReleasedWhenClosed = false
+        appearance = NSAppearance(named: .darkAqua)
+    }
+}
+
 @MainActor
-private func window(_ model: TabModel, music: MusicModel = sampleMusic(), clipboard: ClipboardStore? = nil, shelf: ShelfStore? = nil, notes: NotesModel? = nil, tasks: TasksModel? = nil, backdrop: String? = nil,
-                    material: SurfaceMaterial? = nil, appearance: GlassAppearance? = nil) -> NSWindow {
+func window(_ model: TabModel, music: MusicModel = sampleMusic(), clipboard: ClipboardStore? = nil, shelf: ShelfStore? = nil, notes: NotesModel? = nil, tasks: TasksModel? = nil, backdrop: String? = nil,
+            material: SurfaceMaterial? = nil, appearance: GlassAppearance? = nil, height: CGFloat = 760, scale: CGFloat = 2) -> NSWindow {
     let root = ZStack {
         switch backdrop {
         case "clair": Color.white
@@ -135,18 +150,18 @@ private func window(_ model: TabModel, music: MusicModel = sampleMusic(), clipbo
         TabView(model: model, music: music, actions: PanelActions(), clipboard: clipboard, shelf: shelf, notes: notes, tasks: tasks, material: material, appearance: appearance)
     }
     _ = NSApplication.shared
-    let window = EdgePanel()
+    let window = scale == 2 ? EdgePanel() : ScaledWindow(scale: scale)
     let view = EdgeHostingView(rootView: root)
     view.sizingOptions = []
     window.contentView = view
-    window.setFrame(CGRect(x: 0, y: 0, width: 354, height: 760), display: false)
+    window.setFrame(CGRect(x: 0, y: 0, width: 354, height: height), display: false)
     view.layoutSubtreeIfNeeded()
     return window
 }
 
 /// Copies fictives, jamais lues dans le vrai presse-papiers.
 @MainActor
-private func sampleClipboard() -> ClipboardStore {
+func sampleClipboard() -> ClipboardStore {
     let store = ClipboardStore(defaults: MemoryDefaults(), storage: nil)
     let drawing = NSImage(size: NSSize(width: 160, height: 100), flipped: false) { rect in
         NSGradient(starting: .systemTeal, ending: .systemIndigo)?.draw(in: rect, angle: 30)
@@ -181,7 +196,7 @@ private func sampleShelf(_ scenario: String, in folder: ShelfFolder) -> ShelfSto
 
 /// Notes fictives. « illisibles » : fichier abîmé dans un dossier temporaire, clé simulée.
 @MainActor
-private func sampleNotes(_ scenario: String) -> NotesModel {
+func sampleNotes(_ scenario: String) -> NotesModel {
     if scenario == "notes-illisibles" {
         let folder = FileManager.default.temporaryDirectory.appending(path: "toolbar-snapshot-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -330,9 +345,12 @@ struct BarCase: Sendable, CustomTestStringConvertible {
     }()
 }
 
-/// Bord droit de la fenêtre de rendu, à l'échelle 3.
+/// Zone rendue par `barPicture`, dans la fenêtre de 354 × 760.
+let barPictureArea = CGRect(x: 354 - 90, y: 380 - 130, width: 90, height: 260)
+
+/// Bord droit de la fenêtre de rendu. Un `backdrop` inconnu laisse le fond transparent.
 @MainActor
-private func barPicture(_ bar: BarCase, music: MusicModel) throws -> NSBitmapImageRep {
+func barPicture(_ bar: BarCase, music: MusicModel, scale: Int = 3) throws -> NSBitmapImageRep {
     let defaults = MemoryDefaults()
     defaults.set(bar.shape.rawValue, forKey: BarSettings.shapeKey)
     defaults.set(bar.size.rawValue, forKey: BarSettings.sizeKey)
@@ -345,9 +363,9 @@ private func barPicture(_ bar: BarCase, music: MusicModel) throws -> NSBitmapIma
     if bar.alert == .reunion {
         model.bar.update(events: [AgendaEvent(title: "Point fictif", start: now.addingTimeInterval(700), end: now.addingTimeInterval(2500), isAllDay: false, id: "a")])
     }
-    let window = window(model, music: music, backdrop: bar.backdrop, material: .blur, appearance: GlassAppearance())
+    let window = window(model, music: music, backdrop: bar.backdrop, material: .blur, appearance: GlassAppearance(), scale: CGFloat(scale))
     let view = try #require(window.contentView)
-    let area = CGRect(x: 354 - 90, y: 380 - 130, width: 90, height: 260), scale = 3
+    let area = barPictureArea
     let bitmap = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(area.width) * scale, pixelsHigh: Int(area.height) * scale, bitsPerSample: 8,
                                                samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
     bitmap.size = area.size
